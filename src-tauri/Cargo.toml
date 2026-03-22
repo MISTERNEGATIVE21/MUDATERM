@@ -1,0 +1,23 @@
+[package]
+name = "rterm-manager"
+version = "0.2.0"
+description = "A Tauri App"
+authors = ["you"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2.0.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.0.0", features = ["os-all", "fs-all", "shell-all"] }
+tauri-plugin-shell = "2.0.0"
+tauri-plugin-os = "2.0.0"
+tauri-plugin-sql = { version = "2.0.0", features = ["sqlite"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+portable-pty = "0.8.1"
+lazy_static = "1.4.0"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]

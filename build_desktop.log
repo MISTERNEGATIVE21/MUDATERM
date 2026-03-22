@@ -1,0 +1,14 @@
+Resolving dependencies
+Resolved, downloaded and extracted [2]
+Saved lockfile
+        Info Looking up installed tauri packages to check mismatched versions...
+Found version mismatched Tauri packages. Make sure the NPM package and Rust crate versions are on the same major/minor releases:
+tauri (v2.0.0) : @tauri-apps/api (v2.10.1)
+tauri-plugin-sql (v2.0.0) : @tauri-apps/plugin-sql (v2.3.2)
+tauri-plugin-os (v2.0.0) : @tauri-apps/plugin-os (v2.3.2)
+tauri-plugin-shell (v2.0.0) : @tauri-apps/plugin-shell (v2.3.5)
+       Error Found version mismatched Tauri packages. Make sure the NPM package and Rust crate versions are on the same major/minor releases:
+tauri (v2.0.0) : @tauri-apps/api (v2.10.1)
+tauri-plugin-sql (v2.0.0) : @tauri-apps/plugin-sql (v2.3.2)
+tauri-plugin-os (v2.0.0) : @tauri-apps/plugin-os (v2.3.2)
+tauri-plugin-shell (v2.0.0) : @tauri-apps/plugin-shell (v2.3.5)
