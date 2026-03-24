@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -49,6 +49,24 @@ import {
   Eye,
 } from "lucide-react";
 import { useTerminalStore } from "@/store/terminal-store";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+  DragOverlay,
+  DragStartEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { DraggableFileRow } from "./DraggableFileRow";
 
 interface FileItem {
   name: string;
@@ -91,7 +109,7 @@ const mockFileSystem: Record<string, FileItem[]> = {
 };
 
 export function SFTPPanel() {
-  const { sftpPanelOpen, toggleSftpPanel } = useTerminalStore();
+  const { sftpPanelOpen, toggleSftpPanel, activeSSHConnection } = useTerminalStore();
   const [currentPath, setCurrentPath] = useState("/home/user");
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [history, setHistory] = useState<string[]>(["/home/user"]);
@@ -102,11 +120,43 @@ export function SFTPPanel() {
   const [newItemName, setNewItemName] = useState("");
   const [viewMode, setViewMode] = useState<"list" | "grid">("list");
   const [clipboard, setClipboard] = useState<{ items: string[]; operation: "copy" | "cut" } | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
 
-  // Mock connection status
-  const [isConnected] = useState(true);
+  // Use SSH connection data if available, otherwise use mock data
+  const isConnected = activeSSHConnection?.connected || false;
+  const files = activeSSHConnection?.remoteFileSystem?.[currentPath] || mockFileSystem[currentPath] || [];
+  
+  // Update current path when SSH connection changes
+  useEffect(() => {
+    if (activeSSHConnection?.connected && activeSSHConnection.currentPath) {
+      setCurrentPath(activeSSHConnection.currentPath);
+    }
+  }, [activeSSHConnection?.currentPath]);
 
-  const files = mockFileSystem[currentPath] || [];
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveId(event.active.id as string);
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (active.id !== over?.id) {
+      const oldIndex = files.findIndex((file) => file.name === active.id);
+      const newIndex = files.findIndex((file) => file.name === over?.id);
+      
+      // In a real implementation, this would handle file operations
+      console.log(`Moving ${files[oldIndex].name} to position ${newIndex}`);
+    }
+
+    setActiveId(null);
+  };
 
   const navigateTo = (path: string) => {
     const newHistory = history.slice(0, historyIndex + 1);
@@ -205,16 +255,29 @@ export function SFTPPanel() {
   if (!sftpPanelOpen) return null;
 
   return (
-    <div className="flex flex-col h-full bg-[#1e1e1e] border-t border-[#3c3c3c]">
+    <div className="panel flex flex-col h-full bg-background border-t border-border">
       {/* Toolbar */}
-      <div className="flex items-center gap-1 p-2 border-b border-[#3c3c3c] bg-[#252526]">
-        <HardDrive className="h-4 w-4 text-gray-400" />
-        <span className="text-sm font-medium text-gray-200">SFTP Browser</span>
+      <div className="flex items-center gap-1 p-2 border-b border-border bg-card">
+        <HardDrive className="h-4 w-4 text-muted-foreground" />
+        <span className="text-sm font-medium text-foreground">SFTP Browser</span>
+        {activeSSHConnection && (
+          <div className="flex items-center gap-2 ml-4">
+            <div className={`w-2 h-2 rounded-full ${isConnected ? "bg-green-500" : "bg-red-500"}`} />
+            <span className="text-xs text-muted-foreground">
+              {activeSSHConnection.username}@{activeSSHConnection.host}:{activeSSHConnection.port}
+            </span>
+            {activeSSHConnection.connectionInfo && (
+              <span className="text-xs text-blue-500">
+                {activeSSHConnection.connectionInfo.diskUsage}% disk
+              </span>
+            )}
+          </div>
+        )}
         <div className="flex-1" />
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 text-gray-400 hover:text-white"
+          className="h-7 text-muted-foreground hover:text-foreground"
           onClick={toggleSftpPanel}
         >
           ×
@@ -222,11 +285,11 @@ export function SFTPPanel() {
       </div>
 
       {/* Navigation */}
-      <div className="flex items-center gap-1 p-2 border-b border-[#3c3c3c] bg-[#252526]">
+      <div className="flex items-center gap-1 p-2 border-b border-border bg-card">
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0 text-gray-400"
+          className="h-7 w-7 p-0 text-muted-foreground"
           onClick={goBack}
           disabled={historyIndex === 0}
         >
@@ -235,7 +298,7 @@ export function SFTPPanel() {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0 text-gray-400"
+          className="h-7 w-7 p-0 text-muted-foreground"
           onClick={goForward}
           disabled={historyIndex === history.length - 1}
         >
@@ -244,7 +307,7 @@ export function SFTPPanel() {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0 text-gray-400"
+          className="h-7 w-7 p-0 text-muted-foreground"
           onClick={goUp}
         >
           <FolderUp className="h-4 w-4" />
@@ -252,7 +315,7 @@ export function SFTPPanel() {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0 text-gray-400"
+          className="h-7 w-7 p-0 text-muted-foreground"
           onClick={goHome}
         >
           <Home className="h-4 w-4" />
@@ -260,7 +323,7 @@ export function SFTPPanel() {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0 text-gray-400"
+          className="h-7 w-7 p-0 text-muted-foreground"
         >
           <RefreshCw className="h-4 w-4" />
         </Button>
@@ -274,7 +337,7 @@ export function SFTPPanel() {
                 navigateTo(currentPath);
               }
             }}
-            className="h-7 bg-[#1e1e1e] border-[#3c3c3c] text-sm"
+            className="h-7 bg-background border-border text-sm"
           />
         </div>
 
@@ -282,7 +345,7 @@ export function SFTPPanel() {
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 text-gray-400"
+            className="h-7 text-muted-foreground"
             onClick={() => setShowNewFolderDialog(true)}
           >
             <FolderPlus className="h-4 w-4" />
@@ -290,18 +353,18 @@ export function SFTPPanel() {
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 text-gray-400"
+            className="h-7 text-muted-foreground"
             onClick={() => setShowNewFileDialog(true)}
           >
             <Plus className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="sm" className="h-7 text-gray-400">
+          <Button variant="ghost" size="sm" className="h-7 text-muted-foreground">
             <Upload className="h-4 w-4" />
           </Button>
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 text-gray-400"
+            className="h-7 text-muted-foreground"
             disabled={selectedItems.length === 0}
           >
             <Download className="h-4 w-4" />
@@ -310,12 +373,12 @@ export function SFTPPanel() {
       </div>
 
       {/* Breadcrumb */}
-      <div className="flex items-center gap-1 px-2 py-1 text-xs text-gray-400 border-b border-[#3c3c3c] bg-[#252526]">
+      <div className="flex items-center gap-1 px-2 py-1 text-xs text-muted-foreground border-b border-border bg-card">
         {currentPath.split("/").filter(Boolean).map((part, index, arr) => (
           <span key={index} className="flex items-center">
             <ChevronRight className="h-3 w-3 mx-1" />
             <button
-              className="hover:text-white"
+              className="hover:text-foreground"
               onClick={() => {
                 const path = "/" + arr.slice(0, index + 1).join("/");
                 navigateTo(path);
@@ -329,103 +392,57 @@ export function SFTPPanel() {
 
       {/* File List */}
       <ScrollArea className="flex-1">
-        <Table>
-          <TableHeader>
-            <TableRow className="border-[#3c3c3c] hover:bg-transparent">
-              <TableHead className="w-8 px-2">
-                <input type="checkbox" className="rounded" />
-              </TableHead>
-              <TableHead className="text-gray-400">Name</TableHead>
-              <TableHead className="text-gray-400 w-24">Size</TableHead>
-              <TableHead className="text-gray-400 w-32">Modified</TableHead>
-              <TableHead className="text-gray-400 w-28">Permissions</TableHead>
-              <TableHead className="text-gray-400 w-20">Owner</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {files.map((file) => (
-              <ContextMenu key={file.name}>
-                <ContextMenuTrigger>
-                  <TableRow
-                    className={`border-[#3c3c3c] cursor-pointer ${
-                      selectedItems.includes(file.name)
-                        ? "bg-[#094771]"
-                        : "hover:bg-[#2a2d2e]"
-                    }`}
-                    onClick={(e) => toggleSelect(file.name, e)}
-                    onDoubleClick={() => handleDoubleClick(file)}
-                  >
-                    <TableCell className="px-2">
-                      <input
-                        type="checkbox"
-                        className="rounded"
-                        checked={selectedItems.includes(file.name)}
-                        onChange={() => {}}
-                      />
-                    </TableCell>
-                    <TableCell className="flex items-center gap-2">
-                      {file.type === "directory" ? (
-                        <Folder className="h-4 w-4 text-yellow-500" />
-                      ) : (
-                        <File className="h-4 w-4 text-gray-400" />
-                      )}
-                      <span className="truncate">{file.name}</span>
-                    </TableCell>
-                    <TableCell className="text-gray-400 text-sm">
-                      {file.type === "directory" ? "-" : formatSize(file.size)}
-                    </TableCell>
-                    <TableCell className="text-gray-400 text-sm">
-                      {formatDate(file.modified)}
-                    </TableCell>
-                    <TableCell className="text-gray-400 text-sm font-mono">
-                      {file.permissions}
-                    </TableCell>
-                    <TableCell className="text-gray-400 text-sm">
-                      {file.owner}
-                    </TableCell>
-                  </TableRow>
-                </ContextMenuTrigger>
-                <ContextMenuContent className="bg-[#252526] border-[#3c3c3c]">
-                  <ContextMenuItem>
-                    <Eye className="h-4 w-4 mr-2" />
-                    View/Edit
-                  </ContextMenuItem>
-                  <ContextMenuItem>
-                    <Download className="h-4 w-4 mr-2" />
-                    Download
-                  </ContextMenuItem>
-                  <ContextMenuItem>
-                    <Copy className="h-4 w-4 mr-2" />
-                    Copy
-                  </ContextMenuItem>
-                  <ContextMenuItem>
-                    <Scissors className="h-4 w-4 mr-2" />
-                    Cut
-                  </ContextMenuItem>
-                  <ContextMenuItem>
-                    <Edit className="h-4 w-4 mr-2" />
-                    Rename
-                  </ContextMenuItem>
-                  <ContextMenuItem className="text-red-400">
-                    <Trash2 className="h-4 w-4 mr-2" />
-                    Delete
-                  </ContextMenuItem>
-                </ContextMenuContent>
-              </ContextMenu>
-            ))}
-          </TableBody>
-        </Table>
-
-        {files.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-40 text-gray-500">
-            <Folder className="h-10 w-10 mb-2 opacity-50" />
-            <p>Empty folder</p>
+        <div className="rounded-lg border border-border bg-background">
+          {/* Table Header */}
+          <div className="flex items-center justify-between p-3 border-b border-border bg-muted/50">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium text-foreground font-['--font-inter']">
+                {files.length} {files.length === 1 ? 'item' : 'items'}
+              </span>
+              {isConnected && (
+                <span className="text-xs text-green-600 font-['--font-inter']">
+                  Connected to {activeSSHConnection?.username}@{activeSSHConnection?.host}
+                </span>
+              )}
+            </div>
+            <div className="text-xs text-muted-foreground font-['--font-inter']">
+              {currentPath}
+            </div>
           </div>
-        )}
+          
+          {/* Table */}
+          <Table>
+            <TableHeader>
+              <TableRow className="border-border hover:bg-transparent">
+                <TableHead className="w-8 px-3 py-2">
+                  <input type="checkbox" className="rounded border-border bg-background" />
+                </TableHead>
+                <TableHead className="text-muted-foreground font-['--font-inter']">Name</TableHead>
+                <TableHead className="text-muted-foreground font-['--font-inter'] w-24">Size</TableHead>
+                <TableHead className="text-muted-foreground font-['--font-inter'] w-28">Modified</TableHead>
+                <TableHead className="text-muted-foreground font-['--font-inter'] w-20">Permissions</TableHead>
+                <TableHead className="text-muted-foreground font-['--font-inter'] w-20">Owner</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="font-['--font-inter']">
+              {files.map((file) => (
+                <DraggableFileRow
+                  key={file.name}
+                  file={file}
+                  isSelected={selectedItems.includes(file.name)}
+                  onSelect={toggleSelect}
+                  onDoubleClick={handleDoubleClick}
+                  formatSize={formatSize}
+                  formatDate={formatDate}
+                />
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       </ScrollArea>
 
       {/* Status Bar */}
-      <div className="flex items-center justify-between px-3 py-1 text-xs text-gray-400 border-t border-[#3c3c3c] bg-[#252526]">
+      <div className="flex items-center justify-between px-3 py-1 text-xs text-muted-foreground border-t border-border bg-card">
         <span>
           {selectedItems.length > 0
             ? `${selectedItems.length} item(s) selected`
@@ -443,7 +460,7 @@ export function SFTPPanel() {
 
       {/* New Folder Dialog */}
       <Dialog open={showNewFolderDialog} onOpenChange={setShowNewFolderDialog}>
-        <DialogContent className="sm:max-w-[400px] bg-[#252526] border-[#3c3c3c] text-white">
+        <DialogContent className="sm:max-w-[400px] bg-popover border-border text-foreground">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <FolderPlus className="h-5 w-5" />
@@ -455,7 +472,7 @@ export function SFTPPanel() {
               placeholder="Folder name"
               value={newItemName}
               onChange={(e) => setNewItemName(e.target.value)}
-              className="bg-[#1e1e1e] border-[#3c3c3c]"
+              className="bg-background border-border"
               onKeyDown={(e) => e.key === "Enter" && handleCreateFolder()}
             />
           </div>
@@ -463,7 +480,7 @@ export function SFTPPanel() {
             <Button
               variant="outline"
               onClick={() => setShowNewFolderDialog(false)}
-              className="border-[#3c3c3c]"
+              className="border-border"
             >
               Cancel
             </Button>
@@ -474,7 +491,7 @@ export function SFTPPanel() {
 
       {/* New File Dialog */}
       <Dialog open={showNewFileDialog} onOpenChange={setShowNewFileDialog}>
-        <DialogContent className="sm:max-w-[400px] bg-[#252526] border-[#3c3c3c] text-white">
+        <DialogContent className="sm:max-w-[400px] bg-popover border-border text-foreground">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Plus className="h-5 w-5" />
@@ -486,7 +503,7 @@ export function SFTPPanel() {
               placeholder="File name"
               value={newItemName}
               onChange={(e) => setNewItemName(e.target.value)}
-              className="bg-[#1e1e1e] border-[#3c3c3c]"
+              className="bg-background border-border"
               onKeyDown={(e) => e.key === "Enter" && handleCreateFile()}
             />
           </div>
@@ -494,7 +511,7 @@ export function SFTPPanel() {
             <Button
               variant="outline"
               onClick={() => setShowNewFileDialog(false)}
-              className="border-[#3c3c3c]"
+              className="border-border"
             >
               Cancel
             </Button>

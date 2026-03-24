@@ -5,7 +5,7 @@ class DbService {
   
   async init() {
     if (!this._db) {
-      this._db = await Database.load("sqlite:rterm.db");
+      this._db = await Database.load("sqlite:mudaterm.db");
       
       await this._db.execute(`
         CREATE TABLE IF NOT EXISTS SSHSession (
@@ -22,7 +22,8 @@ class DbService {
           groupId TEXT,
           createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
           updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-          lastConnected DATETIME
+          lastConnected DATETIME,
+          autoLogin BOOLEAN DEFAULT FALSE
         );
       `);
       
@@ -38,6 +39,59 @@ class DbService {
       `);
     }
     return this._db;
+  }
+
+  async saveSession(session: any) {
+    if (!this._db) await this.init();
+    
+    const id = session.id || `ssh-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    if (this._db) {
+      await this._db.execute(`
+        INSERT OR REPLACE INTO SSHSession 
+        (id, name, host, port, username, password, privateKey, passphrase, description, color, groupId, lastConnected, autoLogin)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `, [
+        id,
+        session.name,
+        session.host,
+        session.port || 22,
+        session.username,
+        session.password,
+        session.privateKey,
+        session.passphrase,
+        session.description,
+        session.color || '#10B981',
+        session.groupId,
+        session.lastConnected || new Date(),
+        session.autoLogin !== undefined ? session.autoLogin : true
+      ]);
+    }
+    
+    return { ...session, id };
+  }
+
+  async getSessions() {
+    if (!this._db) await this.init();
+    return this._db ? await this._db.select("SELECT * FROM SSHSession ORDER BY lastConnected DESC") : [];
+  }
+
+  async getAutoLoginSessions() {
+    if (!this._db) await this.init();
+    return this._db ? await this._db.select("SELECT * FROM SSHSession WHERE autoLogin = TRUE ORDER BY lastConnected DESC") : [];
+  }
+
+  async updateLastConnected(id: string) {
+    if (!this._db) await this.init();
+    if (this._db) {
+      await this._db.execute("UPDATE SSHSession SET lastConnected = ? WHERE id = ?", [new Date(), id]);
+    }
+  }
+
+  async deleteSession(id: string) {
+    if (!this._db) await this.init();
+    if (this._db) {
+      await this._db.execute("DELETE FROM SSHSession WHERE id = ?", [id]);
+    }
   }
 }
 

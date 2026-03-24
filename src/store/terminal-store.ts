@@ -1,5 +1,35 @@
 import { create } from "zustand";
 
+type ThemePreference = "system" | "light" | "dark";
+type ResolvedTheme = "light" | "dark";
+
+const THEME_PREFERENCE_KEY = "mudaterm-theme-preference";
+
+function getInitialThemePreference(): ThemePreference {
+  if (typeof window === "undefined") return "system";
+  try {
+    const raw = window.localStorage.getItem(THEME_PREFERENCE_KEY);
+    if (raw === "system" || raw === "light" || raw === "dark") return raw;
+  } catch {
+    // localStorage may be unavailable in some environments
+  }
+  return "system";
+}
+
+function getResolvedTheme(preference: ThemePreference): ResolvedTheme {
+  if (preference === "dark") return "dark";
+  if (preference === "light") return "light";
+
+  // system
+  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  }
+  // SSR fallback
+  return "dark";
+}
+
 export interface TerminalTab {
   id: string;
   name: string;
@@ -15,6 +45,16 @@ export interface TerminalTab {
   splitDirection?: "horizontal" | "vertical";
 }
 
+export interface FileItem {
+  name: string;
+  type: "file" | "directory" | "symlink";
+  size: number;
+  modified: Date;
+  permissions: string;
+  owner: string;
+  group: string;
+}
+
 export interface SSHSession {
   id: string;
   name: string;
@@ -27,6 +67,24 @@ export interface SSHSession {
   color?: string;
   groupId?: string;
   lastConnected?: Date;
+}
+
+export interface SSHConnection {
+  id: string;
+  host: string;
+  port: number;
+  username: string;
+  password?: string;
+  privateKey?: string;
+  connected: boolean;
+  currentPath: string;
+  remoteFileSystem?: Record<string, FileItem[]>;
+  connectionInfo?: {
+    uptime?: string;
+    loadAverage?: number[];
+    diskUsage?: number;
+    memoryUsage?: number;
+  };
 }
 
 export interface SessionGroup {
@@ -53,12 +111,15 @@ interface TerminalState {
   // Sessions
   sessions: SSHSession[];
   sessionGroups: SessionGroup[];
+  sshConnections: SSHConnection[];
+  activeSSHConnection?: SSHConnection;
   
   // UI State
   sidebarOpen: boolean;
   sidebarWidth: number;
   networkToolsOpen: boolean;
   sftpPanelOpen: boolean;
+  systemInfoOpen: boolean;
   
   // Network tools
   networkToolResults: NetworkToolResult[];
@@ -66,7 +127,8 @@ interface TerminalState {
   // Terminal profiles
   fontSize: number;
   fontFamily: string;
-  theme: string;
+  themePreference: ThemePreference;
+  resolvedTheme: ResolvedTheme;
   
   // Actions
   addTab: (tab: Omit<TerminalTab, "id" | "isActive">) => string;
@@ -81,6 +143,15 @@ interface TerminalState {
   updateSession: (id: string, updates: Partial<SSHSession>) => void;
   removeSession: (id: string) => void;
   
+  // SSH Connection actions
+  setSSHConnections: (connections: SSHConnection[]) => void;
+  addSSHConnection: (connection: SSHConnection) => void;
+  updateSSHConnection: (id: string, updates: Partial<SSHConnection>) => void;
+  removeSSHConnection: (id: string) => void;
+  setActiveSSHConnection: (connection: SSHConnection | undefined) => void;
+  connectSSH: (connection: SSHConnection) => void;
+  disconnectSSH: (id: string) => void;
+  
   // Session groups
   setSessionGroups: (groups: SessionGroup[]) => void;
   addSessionGroup: (group: SessionGroup) => void;
@@ -90,6 +161,7 @@ interface TerminalState {
   setSidebarWidth: (width: number) => void;
   toggleNetworkTools: () => void;
   toggleSftpPanel: () => void;
+  toggleSystemInfo: () => void;
   
   // Network tools
   addNetworkToolResult: (result: NetworkToolResult) => void;
@@ -98,7 +170,8 @@ interface TerminalState {
   // Settings
   setFontSize: (size: number) => void;
   setFontFamily: (font: string) => void;
-  setTheme: (theme: string) => void;
+  setTheme: (theme: ThemePreference) => void;
+  setResolvedTheme: (theme: ResolvedTheme) => void;
   
   // Split view
   splitTab: (tabId: string, direction: "horizontal" | "vertical") => void;
@@ -113,14 +186,18 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
   activeTabId: null,
   sessions: [],
   sessionGroups: [],
+  sshConnections: [],
+  activeSSHConnection: undefined,
   sidebarOpen: true,
   sidebarWidth: 280,
   networkToolsOpen: false,
   sftpPanelOpen: false,
+  systemInfoOpen: false,
   networkToolResults: [],
   fontSize: 14,
   fontFamily: "JetBrains Mono, Fira Code, monospace",
-  theme: "dark",
+  themePreference: getInitialThemePreference(),
+  resolvedTheme: getResolvedTheme(getInitialThemePreference()),
   
   // Tab actions
   addTab: (tab) => {
@@ -197,11 +274,59 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
     set((state) => ({ sessionGroups: [...state.sessionGroups, group] }));
   },
   
+  // SSH Connection actions
+  setSSHConnections: (connections) => set({ sshConnections: connections }),
+  addSSHConnection: (connection) => {
+    set((state) => ({ sshConnections: [...state.sshConnections, connection] }));
+  },
+  updateSSHConnection: (id, updates) => {
+    set((state) => ({
+      sshConnections: state.sshConnections.map((conn) =>
+        conn.id === id ? { ...conn, ...updates } : conn
+      ),
+    }));
+  },
+  removeSSHConnection: (id) => {
+    set((state) => ({
+      sshConnections: state.sshConnections.filter((conn) => conn.id !== id),
+    }));
+  },
+  setActiveSSHConnection: (connection) => set({ activeSSHConnection: connection }),
+  connectSSH: (connection) => {
+    const connectedConnection = {
+      ...connection,
+      connected: true,
+      currentPath: "/home/" + connection.username,
+      connectionInfo: {
+        uptime: "2 days, 14:32",
+        loadAverage: [0.5, 0.8, 1.2],
+        diskUsage: 65,
+        memoryUsage: 72,
+      },
+    };
+    
+    set((state) => ({
+      sshConnections: state.sshConnections.map((conn) =>
+        conn.id === connection.id ? connectedConnection : conn
+      ),
+      activeSSHConnection: connectedConnection,
+    }));
+  },
+  disconnectSSH: (id) => {
+    set((state) => ({
+      sshConnections: state.sshConnections.map((conn) =>
+        conn.id === id ? { ...conn, connected: false } : conn
+      ),
+      activeSSHConnection: state.activeSSHConnection?.id === id ? undefined : state.activeSSHConnection,
+    }));
+  },
+  
   // UI Actions
   toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
   setSidebarWidth: (width) => set({ sidebarWidth: width }),
   toggleNetworkTools: () => set((state) => ({ networkToolsOpen: !state.networkToolsOpen })),
   toggleSftpPanel: () => set((state) => ({ sftpPanelOpen: !state.sftpPanelOpen })),
+  toggleSystemInfo: () => set((state) => ({ systemInfoOpen: !state.systemInfoOpen })),
   
   // Network tools
   addNetworkToolResult: (result) => {
@@ -215,7 +340,21 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
   // Settings
   setFontSize: (size) => set({ fontSize: size }),
   setFontFamily: (font) => set({ fontFamily: font }),
-  setTheme: (theme) => set({ theme }),
+  setTheme: (themePreference) => {
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.setItem(THEME_PREFERENCE_KEY, themePreference);
+      } catch {
+        // Ignore persistence failures
+      }
+    }
+
+    set({
+      themePreference,
+      resolvedTheme: getResolvedTheme(themePreference),
+    });
+  },
+  setResolvedTheme: (resolvedTheme) => set({ resolvedTheme }),
   
   // Split view
   splitTab: (tabId, direction) => {

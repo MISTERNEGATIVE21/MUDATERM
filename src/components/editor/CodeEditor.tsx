@@ -227,28 +227,28 @@ export function CodeEditor() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#1e1e1e]">
+    <div className="flex flex-col h-full bg-background">
       {/* Tab Bar */}
-      <div className="flex items-center bg-[#252526] border-b border-[#3c3c3c]">
+      <div className="flex items-center bg-card border-b border-border">
         <ScrollArea className="flex-1">
           <div className="flex items-center">
             {tabs.map((tab) => (
               <div
                 key={tab.id}
-                className={`group flex items-center gap-1 px-3 py-2 border-r border-[#3c3c3c] cursor-pointer min-w-[120px] max-w-[180px] ${
+                className={`group flex items-center gap-1 px-3 py-2 border-r border-border cursor-pointer min-w-[120px] max-w-[180px] ${
                   tab.id === activeTabId
-                    ? "bg-[#1e1e1e] text-white"
-                    : "bg-[#2d2d2d] text-gray-400 hover:bg-[#2a2a2a]"
+                    ? "bg-background text-foreground"
+                    : "bg-card text-muted-foreground hover:bg-muted"
                 }`}
                 onClick={() => setActiveTabId(tab.id)}
               >
                 <FileText className="h-3.5 w-3.5 mr-1" />
                 <span className="text-xs truncate flex-1">{tab.name}</span>
                 {tab.modified && (
-                  <span className="w-2 h-2 rounded-full bg-white mr-1" />
+                  <span className="w-2 h-2 rounded-full bg-foreground mr-1" />
                 )}
                 <button
-                  className="p-0.5 hover:bg-[#3c3c3c] rounded opacity-0 group-hover:opacity-100"
+                  className="p-0.5 hover:bg-muted rounded opacity-0 group-hover:opacity-100"
                   onClick={(e) => {
                     e.stopPropagation();
                     closeTab(tab.id);
@@ -263,11 +263,11 @@ export function CodeEditor() {
       </div>
 
       {/* Toolbar */}
-      <div className="flex items-center gap-2 p-2 bg-[#252526] border-b border-[#3c3c3c]">
+      <div className="flex items-center gap-2 p-2 bg-card border-b border-border">
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 text-gray-400 hover:text-white"
+          className="h-7 text-muted-foreground hover:text-foreground"
           onClick={handleSave}
         >
           <Save className="h-4 w-4 mr-1" />
@@ -276,22 +276,22 @@ export function CodeEditor() {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 text-gray-400 hover:text-white"
+          className="h-7 text-muted-foreground hover:text-foreground"
         >
           <Undo className="h-4 w-4" />
         </Button>
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 text-gray-400 hover:text-white"
+          className="h-7 text-muted-foreground hover:text-foreground"
         >
           <Redo className="h-4 w-4" />
         </Button>
-        <div className="w-px h-5 bg-[#3c3c3c]" />
+        <div className="w-px h-5 bg-border" />
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 text-gray-400 hover:text-white"
+          className="h-7 text-muted-foreground hover:text-foreground"
           onClick={() => setShowSearch(!showSearch)}
         >
           <Search className="h-4 w-4 mr-1" />
@@ -300,20 +300,20 @@ export function CodeEditor() {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 text-gray-400 hover:text-white"
+          className="h-7 text-muted-foreground hover:text-foreground"
         >
           <Replace className="h-4 w-4 mr-1" />
           Replace
         </Button>
-        <div className="w-px h-5 bg-[#3c3c3c]" />
+        <div className="w-px h-5 bg-border" />
         <Select
           value={activeTab?.language || "plaintext"}
           onValueChange={changeLanguage}
         >
-          <SelectTrigger className="h-7 w-28 bg-[#1e1e1e] border-[#3c3c3c] text-xs">
+          <SelectTrigger className="h-7 w-28 bg-background border-border text-xs">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="bg-[#252526] border-[#3c3c3c]">
+          <SelectContent className="bg-card border-border">
             {LANGUAGES.map((lang) => (
               <SelectItem key={lang.value} value={lang.value}>
                 {lang.label}
@@ -322,29 +322,29 @@ export function CodeEditor() {
           </SelectContent>
         </Select>
         <div className="flex-1" />
-        <span className="text-xs text-gray-500">{activeTab?.path}</span>
+        <span className="text-xs text-muted-foreground">{activeTab?.path}</span>
       </div>
 
       {/* Search/Replace Bar */}
       {showSearch && (
-        <div className="flex items-center gap-2 p-2 bg-[#252526] border-b border-[#3c3c3c]">
+        <div className="flex items-center gap-2 p-2 bg-card border-b border-border">
           <Input
             placeholder="Search..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="h-7 w-48 bg-[#1e1e1e] border-[#3c3c3c] text-sm"
+            className="h-7 w-48 bg-background border-border text-sm"
             onKeyDown={(e) => e.key === "Enter" && handleSearch()}
           />
           <Input
             placeholder="Replace..."
             value={replaceTerm}
             onChange={(e) => setReplaceTerm(e.target.value)}
-            className="h-7 w-48 bg-[#1e1e1e] border-[#3c3c3c] text-sm"
+            className="h-7 w-48 bg-background border-border text-sm"
           />
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 text-gray-400"
+            className="h-7 text-muted-foreground"
             onClick={handleSearch}
           >
             Find
@@ -352,7 +352,7 @@ export function CodeEditor() {
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 text-gray-400"
+            className="h-7 text-muted-foreground"
             onClick={handleReplace}
           >
             Replace
@@ -360,7 +360,7 @@ export function CodeEditor() {
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 text-gray-400"
+            className="h-7 text-muted-foreground"
             onClick={handleReplaceAll}
           >
             Replace All
@@ -368,7 +368,7 @@ export function CodeEditor() {
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 text-gray-400"
+            className="h-7 text-muted-foreground"
             onClick={() => setShowSearch(false)}
           >
             <X className="h-4 w-4" />
@@ -379,7 +379,7 @@ export function CodeEditor() {
       {/* Editor Area */}
       <div className="flex-1 flex overflow-hidden">
         {/* Line Numbers */}
-        <div className="w-12 bg-[#1e1e1e] text-right pr-3 pt-2 text-gray-500 font-mono text-sm select-none border-r border-[#3c3c3c] overflow-hidden">
+        <div className="w-12 bg-background text-right pr-3 pt-2 text-muted-foreground font-mono text-sm select-none border-r border-border overflow-hidden">
           {(activeTab?.content || "").split("\n").map((_, i) => (
             <div key={i} className="leading-6">
               {i + 1}
@@ -397,7 +397,7 @@ export function CodeEditor() {
             onSelect={handleTextSelection}
             onClick={handleTextSelection}
             onKeyUp={handleTextSelection}
-            className="w-full h-full p-2 bg-transparent text-gray-300 font-mono resize-none outline-none leading-6"
+            className="w-full h-full p-2 bg-transparent text-foreground font-mono resize-none outline-none leading-6"
             style={{ fontSize: `${fontSize}px`, fontFamily }}
             spellCheck={false}
           />
@@ -405,7 +405,7 @@ export function CodeEditor() {
       </div>
 
       {/* Status Bar */}
-      <div className="flex items-center justify-between px-3 py-1 text-xs text-gray-400 border-t border-[#3c3c3c] bg-[#252526]">
+      <div className="flex items-center justify-between px-3 py-1 text-xs text-muted-foreground border-t border-border bg-card">
         <div className="flex items-center gap-4">
           <span>
             Ln {cursorPosition.line}, Col {cursorPosition.column}

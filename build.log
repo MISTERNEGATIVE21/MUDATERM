@@ -1,0 +1,139 @@
+🚀 Building MUDATERM - Advanced Terminal Manager for Linux...
+
+🧹 Cleaning previous builds...
+📦 Installing dependencies...
+[0.02ms] ".env"
+bun install v1.3.5 (1e86cebd)
+
+Checked 828 installs across 898 packages (no changes) [16.00ms]
+🔨 Building frontend...
+$ next build
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of /home/mister/package-lock.json as the root directory.
+ To silence this warning, set `turbopack.root` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory for more information.
+ Detected additional lockfiles: 
+   * /home/mister/Documents/GitHub/MUDATERM/package-lock.json
+
+▲ Next.js 16.2.1 (Turbopack)
+- Environments: .env
+
+  Creating an optimized production build ...
+
+> Build error occurred
+Error: Turbopack build failed with 6 errors:
+./Documents/GitHub/MUDATERM/src/app/layout.tsx:89:21
+Expected ';', '}' or <eof>
+  [90m87 |[0m [32m      </head>[0m
+  [90m88 |[0m [32m      <body[0m
+[31m[1m>[0m [90m89 |[0m [32m        className={`[0m${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground overflow-hidden[32m`}[0m
+  [90m   |[0m                     [31m[1m^[0m
+  [90m90 |[0m [32m      >[0m
+  [90m91 |[0m [32m        {children}[0m
+  [90m92 |[0m [32m        <Toaster />[0m
+
+Parsing ecmascript source code failed
+
+
+./Documents/GitHub/MUDATERM/src/app/ClientPage.tsx:38:3
+the name `DropdownMenuContent` is defined multiple times
+  [90m36 |[0m [36mimport[0m {
+  [90m37 |[0m   [33mDropdownMenu[0m,
+[31m[1m>[0m [90m38 |[0m   [33mDropdownMenuContent[0m,
+  [90m   |[0m   [31m[1m^^^^^^^^^^^^^^^^^^^[0m
+  [90m39 |[0m   [33mDropdownMenuItem[0m,
+  [90m40 |[0m   [33mDropdownMenuSeparator[0m,
+  [90m41 |[0m   [33mDropdownMenuTrigger[0m,
+
+Ecmascript file had an error
+
+Import trace:
+  Client Component Browser:
+    ./Documents/GitHub/MUDATERM/src/app/ClientPage.tsx [Client Component Browser]
+    ./Documents/GitHub/MUDATERM/src/app/page.tsx [Client Component Browser]
+    ./Documents/GitHub/MUDATERM/src/app/page.tsx [Server Component]
+
+
+./Documents/GitHub/MUDATERM/src/app/ClientPage.tsx:39:3
+the name `DropdownMenuItem` is defined multiple times
+  [90m37 |[0m   [33mDropdownMenu[0m,
+  [90m38 |[0m   [33mDropdownMenuContent[0m,
+[31m[1m>[0m [90m39 |[0m   [33mDropdownMenuItem[0m,
+  [90m   |[0m   [31m[1m^^^^^^^^^^^^^^^^[0m
+  [90m40 |[0m   [33mDropdownMenuSeparator[0m,
+  [90m41 |[0m   [33mDropdownMenuTrigger[0m,
+  [90m42 |[0m } [36mfrom[0m [32m"@/components/ui/dropdown-menu"[0m;
+
+Ecmascript file had an error
+
+Import trace:
+  Client Component Browser:
+    ./Documents/GitHub/MUDATERM/src/app/ClientPage.tsx [Client Component Browser]
+    ./Documents/GitHub/MUDATERM/src/app/page.tsx [Client Component Browser]
+    ./Documents/GitHub/MUDATERM/src/app/page.tsx [Server Component]
+
+
+./Documents/GitHub/MUDATERM/src/app/ClientPage.tsx:40:3
+the name `DropdownMenuSeparator` is defined multiple times
+  [90m38 |[0m   [33mDropdownMenuContent[0m,
+  [90m39 |[0m   [33mDropdownMenuItem[0m,
+[31m[1m>[0m [90m40 |[0m   [33mDropdownMenuSeparator[0m,
+  [90m   |[0m   [31m[1m^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m41 |[0m   [33mDropdownMenuTrigger[0m,
+  [90m42 |[0m } [36mfrom[0m [32m"@/components/ui/dropdown-menu"[0m;
+  [90m43 |[0m [36mimport[0m { [33mModernTabs[0m } [36mfrom[0m [32m"@/components/ui/modern-tabs"[0m;
+
+Ecmascript file had an error
+
+Import trace:
+  Client Component Browser:
+    ./Documents/GitHub/MUDATERM/src/app/ClientPage.tsx [Client Component Browser]
+    ./Documents/GitHub/MUDATERM/src/app/page.tsx [Client Component Browser]
+    ./Documents/GitHub/MUDATERM/src/app/page.tsx [Server Component]
+
+
+./Documents/GitHub/MUDATERM/src/app/ClientPage.tsx:41:3
+the name `DropdownMenuTrigger` is defined multiple times
+  [90m39 |[0m   [33mDropdownMenuItem[0m,
+  [90m40 |[0m   [33mDropdownMenuSeparator[0m,
+[31m[1m>[0m [90m41 |[0m   [33mDropdownMenuTrigger[0m,
+  [90m   |[0m   [31m[1m^^^^^^^^^^^^^^^^^^^[0m
+  [90m42 |[0m } [36mfrom[0m [32m"@/components/ui/dropdown-menu"[0m;
+  [90m43 |[0m [36mimport[0m { [33mModernTabs[0m } [36mfrom[0m [32m"@/components/ui/modern-tabs"[0m;
+  [90m44 |[0m [36mimport[0m { [33mSSHSessionDialog[0m } [36mfrom[0m [32m"@/components/sessions/SSHSessionDialog"[0m;
+
+Ecmascript file had an error
+
+Import trace:
+  Client Component Browser:
+    ./Documents/GitHub/MUDATERM/src/app/ClientPage.tsx [Client Component Browser]
+    ./Documents/GitHub/MUDATERM/src/app/page.tsx [Client Component Browser]
+    ./Documents/GitHub/MUDATERM/src/app/page.tsx [Server Component]
+
+
+./Documents/GitHub/MUDATERM/src/app/ClientPage.tsx:37:3
+the name `DropdownMenu` is defined multiple times
+  [90m35 |[0m } [36mfrom[0m [32m"@/components/ui/dialog"[0m;
+  [90m36 |[0m [36mimport[0m {
+[31m[1m>[0m [90m37 |[0m   [33mDropdownMenu[0m,
+  [90m   |[0m   [31m[1m^^^^^^^^^^^^[0m
+  [90m38 |[0m   [33mDropdownMenuContent[0m,
+  [90m39 |[0m   [33mDropdownMenuItem[0m,
+  [90m40 |[0m   [33mDropdownMenuSeparator[0m,
+
+Ecmascript file had an error
+
+Import trace:
+  Client Component Browser:
+    ./Documents/GitHub/MUDATERM/src/app/ClientPage.tsx [Client Component Browser]
+    ./Documents/GitHub/MUDATERM/src/app/page.tsx [Client Component Browser]
+    ./Documents/GitHub/MUDATERM/src/app/page.tsx [Server Component]
+
+
+    at <unknown> (./Documents/GitHub/MUDATERM/src/app/layout.tsx:89:21)
+    at <unknown> (./Documents/GitHub/MUDATERM/src/app/ClientPage.tsx:38:3)
+    at <unknown> (./Documents/GitHub/MUDATERM/src/app/ClientPage.tsx:39:3)
+    at <unknown> (./Documents/GitHub/MUDATERM/src/app/ClientPage.tsx:40:3)
+    at <unknown> (./Documents/GitHub/MUDATERM/src/app/ClientPage.tsx:41:3)
+    at <unknown> (./Documents/GitHub/MUDATERM/src/app/ClientPage.tsx:37:3)
+error: script "build" exited with code 1

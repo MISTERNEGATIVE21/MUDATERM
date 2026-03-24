@@ -187,16 +187,16 @@ export function NetworkToolsPanel() {
   if (!networkToolsOpen) return null;
 
   return (
-    <div className="flex flex-col h-full bg-[#1e1e1e] border-t border-[#3c3c3c]">
+    <div className="flex flex-col h-full bg-background border-t border-border">
       {/* Toolbar */}
-      <div className="flex items-center gap-2 p-2 border-b border-[#3c3c3c] bg-[#252526]">
-        <Globe className="h-4 w-4 text-gray-400" />
-        <span className="text-sm font-medium text-gray-200">Network Tools</span>
+      <div className="flex items-center gap-2 p-2 border-b border-border bg-card">
+        <Globe className="h-4 w-4 text-muted-foreground" />
+        <span className="text-sm font-medium text-foreground">Network Tools</span>
         <div className="flex-1" />
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 text-gray-400 hover:text-white"
+          className="h-7 text-muted-foreground hover:text-foreground"
           onClick={toggleNetworkTools}
         >
           ×
@@ -205,7 +205,7 @@ export function NetworkToolsPanel() {
 
       <div className="flex flex-1 overflow-hidden">
         {/* Tool Selection */}
-        <div className="w-64 border-r border-[#3c3c3c] p-2">
+        <div className="w-64 border-r border-border p-2">
           <Tabs
             value={activeTool}
             onValueChange={setActiveTool}
@@ -215,42 +215,42 @@ export function NetworkToolsPanel() {
             <TabsList className="flex flex-col h-auto bg-transparent gap-1">
               <TabsTrigger
                 value="ping"
-                className="w-full justify-start data-[state=active]:bg-[#3c3c3c]"
+                className="w-full justify-start data-[state=active]:bg-muted"
               >
                 <Activity className="h-4 w-4 mr-2" />
                 Ping
               </TabsTrigger>
               <TabsTrigger
                 value="traceroute"
-                className="w-full justify-start data-[state=active]:bg-[#3c3c3c]"
+                className="w-full justify-start data-[state=active]:bg-muted"
               >
                 <Route className="h-4 w-4 mr-2" />
                 Traceroute
               </TabsTrigger>
               <TabsTrigger
                 value="nslookup"
-                className="w-full justify-start data-[state=active]:bg-[#3c3c3c]"
+                className="w-full justify-start data-[state=active]:bg-muted"
               >
                 <Search className="h-4 w-4 mr-2" />
                 NS Lookup
               </TabsTrigger>
               <TabsTrigger
                 value="dig"
-                className="w-full justify-start data-[state=active]:bg-[#3c3c3c]"
+                className="w-full justify-start data-[state=active]:bg-muted"
               >
                 <FileSearch className="h-4 w-4 mr-2" />
                 Dig
               </TabsTrigger>
               <TabsTrigger
                 value="netstat"
-                className="w-full justify-start data-[state=active]:bg-[#3c3c3c]"
+                className="w-full justify-start data-[state=active]:bg-muted"
               >
                 <Network className="h-4 w-4 mr-2" />
                 Netstat
               </TabsTrigger>
               <TabsTrigger
                 value="whois"
-                className="w-full justify-start data-[state=active]:bg-[#3c3c3c]"
+                className="w-full justify-start data-[state=active]:bg-muted"
               >
                 <Globe className="h-4 w-4 mr-2" />
                 Whois
@@ -262,40 +262,40 @@ export function NetworkToolsPanel() {
         {/* Tool Configuration & Output */}
         <div className="flex-1 flex flex-col">
           {/* Configuration */}
-          <div className="p-3 border-b border-[#3c3c3c] bg-[#252526]">
+          <div className="p-3 border-b border-border bg-card">
             <div className="flex items-end gap-2">
               {activeTool !== "netstat" && (
                 <div className="flex-1 space-y-1">
-                  <Label className="text-xs text-gray-400">Host</Label>
+                  <Label className="text-xs text-muted-foreground">Host</Label>
                   <Input
                     value={host}
                     onChange={(e) => setHost(e.target.value)}
                     placeholder="Enter hostname or IP"
-                    className="bg-[#1e1e1e] border-[#3c3c3c] h-8"
+                    className="bg-background border-border h-8"
                   />
                 </div>
               )}
 
               {activeTool === "ping" && (
                 <div className="w-24 space-y-1">
-                  <Label className="text-xs text-gray-400">Count</Label>
+                  <Label className="text-xs text-muted-foreground">Count</Label>
                   <Input
                     type="number"
                     value={pingCount}
                     onChange={(e) => setPingCount(e.target.value)}
-                    className="bg-[#1e1e1e] border-[#3c3c3c] h-8"
+                    className="bg-background border-border h-8"
                   />
                 </div>
               )}
 
               {activeTool === "dig" && (
                 <div className="w-32 space-y-1">
-                  <Label className="text-xs text-gray-400">Type</Label>
+                  <Label className="text-xs text-muted-foreground">Type</Label>
                   <Select value={digType} onValueChange={setDigType}>
-                    <SelectTrigger className="bg-[#1e1e1e] border-[#3c3c3c] h-8">
+                    <SelectTrigger className="bg-background border-border h-8">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-[#252526] border-[#3c3c3c]">
+                    <SelectContent className="bg-card border-border">
                       <SelectItem value="ANY">ANY</SelectItem>
                       <SelectItem value="A">A</SelectItem>
                       <SelectItem value="AAAA">AAAA</SelectItem>
@@ -310,12 +310,12 @@ export function NetworkToolsPanel() {
 
               {activeTool === "netstat" && (
                 <div className="flex-1 space-y-1">
-                  <Label className="text-xs text-gray-400">Options</Label>
+                  <Label className="text-xs text-muted-foreground">Options</Label>
                   <Input
                     value={netstatOptions}
                     onChange={(e) => setNetstatOptions(e.target.value)}
                     placeholder="-tuln"
-                    className="bg-[#1e1e1e] border-[#3c3c3c] h-8"
+                    className="bg-background border-border h-8"
                   />
                 </div>
               )}
@@ -341,7 +341,7 @@ export function NetworkToolsPanel() {
                   size="sm"
                   variant="outline"
                   onClick={clearOutput}
-                  className="h-8 border-[#3c3c3c]"
+                  className="h-8 border-border"
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
@@ -352,7 +352,7 @@ export function NetworkToolsPanel() {
           {/* Output */}
           <div className="flex-1 overflow-hidden">
             <Tabs defaultValue="current" className="h-full flex flex-col">
-              <TabsList className="bg-[#252526] border-b border-[#3c3c3c] px-2">
+              <TabsList className="bg-card border-b border-border px-2">
                 <TabsTrigger value="current" className="text-xs">
                   Current Output
                 </TabsTrigger>
@@ -365,10 +365,10 @@ export function NetworkToolsPanel() {
                 <ScrollArea className="h-full">
                   <pre
                     ref={outputRef}
-                    className="p-3 text-sm font-mono text-gray-300 whitespace-pre-wrap"
+                    className="p-3 text-sm font-mono text-foreground whitespace-pre-wrap"
                   >
                     {currentOutput || (
-                      <span className="text-gray-500">
+                      <span className="text-muted-foreground">
                         Run a tool to see output...
                       </span>
                     )}
@@ -383,24 +383,24 @@ export function NetworkToolsPanel() {
                 <ScrollArea className="h-full">
                   <div className="p-2 space-y-2">
                     {outputs.length === 0 ? (
-                      <p className="text-gray-500 text-sm p-2">
+                      <p className="text-muted-foreground text-sm p-2">
                         No history yet
                       </p>
                     ) : (
                       outputs.map((output) => (
                         <div
                           key={output.id}
-                          className="bg-[#252526] rounded border border-[#3c3c3c] overflow-hidden"
+                          className="bg-card rounded border border-border overflow-hidden"
                         >
-                          <div className="flex items-center justify-between px-2 py-1 bg-[#3c3c3c]">
+                          <div className="flex items-center justify-between px-2 py-1 bg-muted">
                             <span className="text-xs font-medium">
                               {output.tool.toUpperCase()} {output.host}
                             </span>
-                            <span className="text-xs text-gray-400">
+                            <span className="text-xs text-muted-foreground">
                               {output.timestamp.toLocaleTimeString()}
                             </span>
                           </div>
-                          <pre className="p-2 text-xs font-mono text-gray-300 overflow-x-auto max-h-32">
+                          <pre className="p-2 text-xs font-mono text-foreground overflow-x-auto max-h-32">
                             {output.output.slice(0, 500)}
                             {output.output.length > 500 && "..."}
                           </pre>

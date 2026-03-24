@@ -36,21 +36,28 @@ export function TerminalEmulator({
   const unlistenRef = useRef<UnlistenFn | null>(null);
   const sessionIdRef = useRef<string | null>(null);
   
-  const { fontSize, fontFamily, theme } = useTerminalStore();
+  const { fontSize, fontFamily, resolvedTheme } = useTerminalStore();
 
   const initTerminal = useCallback(() => {
     if (!terminalRef.current || xtermRef.current) return;
 
-    // Create terminal instance
+    // Create terminal instance with enhanced font configuration
     const xterm = new XTerm({
       fontSize,
-      fontFamily,
-      theme: theme === "dark" ? darkTheme : lightTheme,
+      fontFamily: fontFamily || "var(--font-jetbrains-mono), var(--font-fira-code), var(--font-inter), 'JetBrains Mono', 'Fira Code', 'Inter', ui-monospace, monospace",
+      theme: resolvedTheme === "dark" ? darkTheme : lightTheme,
       cursorStyle: "block",
       cursorBlink: true,
       scrollback: 10000,
       allowTransparency: true,
       convertEol: true,
+      fastScrollModifier: "alt",
+      rightClickSelectsWord: true,
+      scrollSensitivity: 1,
+      letterSpacing: 0,
+      lineHeight: 1.2,
+      fontWeight: "normal",
+      fontWeightBold: "normal",
     });
 
     // Create addons
@@ -96,7 +103,7 @@ export function TerminalEmulator({
       window.removeEventListener("resize", handleResize);
       resizeObserver.disconnect();
     };
-  }, [fontSize, fontFamily, theme]);
+  }, [fontSize, fontFamily, resolvedTheme]);
 
   const connectToServer = useCallback(async () => {
     try {
@@ -135,14 +142,6 @@ export function TerminalEmulator({
 
       if (xtermRef.current) {
          xtermRef.current.writeln(`\x1b[32mTerminal session created\x1b[0m\r\n`);
-      }
-
-      if (type === "ssh" && sshConfig?.password) {
-         setTimeout(() => {
-           if (sessionIdRef.current) {
-              invoke("write_pty", { sessionId, input: sshConfig.password + "\r" }).catch(console.error);
-           }
-         }, 2000);
       }
 
       if (xtermRef.current) {
@@ -188,59 +187,61 @@ export function TerminalEmulator({
   return (
     <div
       ref={terminalRef}
-      className="h-full w-full bg-[#1e1e1e] p-2"
+      className="terminal-container h-full w-full p-4 bg-background rounded-lg border border-border"
       style={{ minHeight: "200px" }}
     />
   );
 }
 
-// Terminal themes
+// Enhanced terminal themes with better font rendering
 const darkTheme = {
-  background: "#1e1e1e",
-  foreground: "#d4d4d4",
-  cursor: "#d4d4d4",
-  cursorAccent: "#1e1e1e",
-  selectionBackground: "#264f78",
-  selectionForeground: "#d4d4d4",
+  background: "#0d1117",
+  foreground: "#ffffff",
+  cursor: "#ffffff",
+  cursorAccent: "#ffffff",
+  selectionBackground: "rgba(255, 255, 255, 0.3)",
+  selectionForeground: "#ffffff",
   black: "#000000",
-  red: "#cd3131",
-  green: "#0dbc79",
-  yellow: "#e5e510",
-  blue: "#2472c8",
-  magenta: "#bc3fbc",
-  cyan: "#11a8cd",
-  white: "#e5e5e5",
-  brightBlack: "#666666",
-  brightRed: "#f14c4c",
-  brightGreen: "#23d18b",
-  brightYellow: "#f5f543",
-  brightBlue: "#3b8eea",
-  brightMagenta: "#d670d6",
-  brightCyan: "#29b8db",
-  brightWhite: "#e5e5e5",
+  red: "#ff5555",
+  green: "#50fa7b",
+  yellow: "#f1fa8c",
+  blue: "#61dafb",
+  magenta: "#e91e63",
+  cyan: "#00bcd4",
+  white: "#ffffff",
+  brightBlack: "#4a5568",
+  brightRed: "#ff6b6b",
+  brightGreen: "#69f050",
+  brightYellow: "#f1c40f",
+  brightBlue: "#4fc3f7",
+  brightMagenta: "#ff79c6",
+  brightCyan: "#22d3ee",
+  brightWhite: "#f8f8ff",
+  fontFamily: "var(--font-geist-mono), 'JetBrains Mono', 'Fira Code', 'Inter', ui-monospace, monospace",
 };
 
 const lightTheme = {
   background: "#ffffff",
-  foreground: "#333333",
-  cursor: "#333333",
-  cursorAccent: "#ffffff",
-  selectionBackground: "#add6ff",
-  selectionForeground: "#333333",
+  foreground: "#000000",
+  cursor: "#000000",
+  cursorAccent: "#000000",
+  selectionBackground: "rgba(0, 0, 0, 0.3)",
+  selectionForeground: "#000000",
   black: "#000000",
-  red: "#cd3131",
-  green: "#00bc00",
-  yellow: "#949800",
-  blue: "#0451a5",
-  magenta: "#bc05bc",
-  cyan: "#0598bc",
-  white: "#555555",
-  brightBlack: "#666666",
-  brightRed: "#cd3131",
-  brightGreen: "#14ce14",
-  brightYellow: "#b5ba00",
-  brightBlue: "#0451a5",
-  brightMagenta: "#bc05bc",
-  brightCyan: "#0598bc",
-  brightWhite: "#a5a5a5",
+  red: "#dc3545",
+  green: "#28a745",
+  yellow: "#ffc107",
+  blue: "#0969da",
+  magenta: "#ad1457",
+  cyan: "#17a2b8",
+  white: "#ffffff",
+  brightBlack: "#1a1a1a",
+  brightRed: "#dc3545",
+  brightGreen: "#28a745",
+  brightYellow: "#ffc107",
+  brightBlue: "#0969da",
+  brightMagenta: "#ad1457",
+  brightCyan: "#17a2b8",
+  brightWhite: "#ffffff",
+  fontFamily: "var(--font-geist-mono), 'JetBrains Mono', 'Fira Code', 'Inter', ui-monospace, monospace",
 };

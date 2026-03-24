@@ -1,0 +1,14 @@
+/home/mister/Documents/GitHub/MUDATERM/src-tauri/target/release/deps/thiserror-1fbf3e4d7f6686f2.d: /home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/lib.rs /home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/aserror.rs /home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/display.rs /home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/var.rs /home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/private.rs /home/mister/Documents/GitHub/MUDATERM/src-tauri/target/release/build/thiserror-6122c46126d5750a/out/private.rs
+
+/home/mister/Documents/GitHub/MUDATERM/src-tauri/target/release/deps/libthiserror-1fbf3e4d7f6686f2.rlib: /home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/lib.rs /home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/aserror.rs /home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/display.rs /home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/var.rs /home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/private.rs /home/mister/Documents/GitHub/MUDATERM/src-tauri/target/release/build/thiserror-6122c46126d5750a/out/private.rs
+
+/home/mister/Documents/GitHub/MUDATERM/src-tauri/target/release/deps/libthiserror-1fbf3e4d7f6686f2.rmeta: /home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/lib.rs /home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/aserror.rs /home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/display.rs /home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/var.rs /home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/private.rs /home/mister/Documents/GitHub/MUDATERM/src-tauri/target/release/build/thiserror-6122c46126d5750a/out/private.rs
+
+/home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/lib.rs:
+/home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/aserror.rs:
+/home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/display.rs:
+/home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/var.rs:
+/home/mister/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.18/src/private.rs:
+/home/mister/Documents/GitHub/MUDATERM/src-tauri/target/release/build/thiserror-6122c46126d5750a/out/private.rs:
+
+# env-dep:OUT_DIR=/home/mister/Documents/GitHub/MUDATERM/src-tauri/target/release/build/thiserror-6122c46126d5750a/out

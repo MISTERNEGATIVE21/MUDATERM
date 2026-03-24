@@ -1,3 +1,0 @@
-$ tauri build
-/usr/bin/bash: line 1: tauri: command not found
-error: script "tauri:build" exited with code 127

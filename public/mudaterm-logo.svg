@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 120 120" style="enable-background:new 0 0 120 120;" xml:space="preserve">
+<defs>
+  <style type="text/css">
+    .bg-dark{fill:#1a1a1a;}
+    .bg-light{fill:#ffffff;}
+    .terminal-green{fill:#00ff41;}
+    .terminal-gray{fill:#cccccc;}
+    .accent-blue{fill:#007acc;}
+    
+    .pulse {
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 0.8; }
+      50% { opacity: 1; }
+    }
+  </style>
+</defs>
+
+<!-- Background -->
+<rect class="bg-dark" width="120" height="120" rx="20"/>
+
+<!-- Terminal Frame -->
+<rect x="15" y="25" width="90" height="70" rx="8" fill="none" stroke="#333" stroke-width="2"/>
+
+<!-- Terminal Header -->
+<rect x="15" y="25" width="90" height="15" rx="8" fill="#2a2a2a"/>
+<circle cx="25" cy="32.5" r="3" fill="#ff5f56"/>
+<circle cx="35" cy="32.5" r="3" fill="#ffbd2e"/>
+<circle cx="45" cy="32.5" r="3" fill="#27c93f"/>
+
+<!-- Terminal Content -->
+<text x="20" y="55" class="terminal-gray" font-family="'Courier New', monospace" font-size="8">$ _</text>
+<text x="20" y="68" class="terminal-green" font-family="'Courier New', monospace" font-size="8">MUDATERM</text>
+<text x="20" y="81" class="terminal-gray" font-family="'Courier New', monospace" font-size="8">Terminal Manager</text>
+<text x="20" y="94" class="terminal-gray" font-family="'Courier New', monospace" font-size="8">v1.0.0</text>
+
+<!-- Cursor -->
+<rect class="pulse terminal-green" x="62" y="52" width="6" height="8"/>
+
+<!-- Side accent -->
+<rect class="accent-blue" x="108" y="40" width="4" height="40" rx="2"/>
+</svg>

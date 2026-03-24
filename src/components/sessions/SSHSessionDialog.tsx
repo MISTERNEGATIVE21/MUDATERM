@@ -71,11 +71,12 @@ export function SSHSessionDialog({
     color: editSession?.color || "#10B981",
     groupId: editSession?.groupId || "",
     saveSession: true,
+    autoLogin: editSession ? true : false,
   });
 
   const [activeTab, setActiveTab] = useState("basic");
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     // Create terminal tab
     const tabId = addTab({
       name: formData.name || formData.host,
@@ -88,9 +89,7 @@ export function SSHSessionDialog({
 
     // Save session if requested
     if (formData.saveSession && !editSession) {
-      const sessionId = `session-${Date.now()}`;
-      addSession({
-        id: sessionId,
+      await dbService.saveSession({
         name: formData.name || formData.host,
         host: formData.host,
         port: formData.port,
@@ -100,26 +99,15 @@ export function SSHSessionDialog({
         description: formData.description,
         color: formData.color,
         groupId: formData.groupId || undefined,
+        autoLogin: formData.autoLogin,
       });
+    }
 
-      // Persist to database
-      dbService.init().then(db => {
-         db.execute(
-            "INSERT INTO SSHSession (id, name, host, port, username, password, privateKey, passphrase, description, color, groupId) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
-            [
-              sessionId, 
-              formData.name || formData.host,
-              formData.host,
-              formData.port,
-              formData.username,
-              formData.password || null,
-              formData.privateKey || null,
-              formData.passphrase || null,
-              formData.description || null,
-              formData.color,
-              formData.groupId || null
-            ]
-         ).catch(e => console.error("Failed to save session to DB:", e));
+    // Update existing session
+    if (editSession) {
+      await dbService.saveSession({
+        ...formData,
+        id: editSession.id,
       });
     }
 
@@ -136,6 +124,7 @@ export function SSHSessionDialog({
       color: "#10B981",
       groupId: "",
       saveSession: true,
+      autoLogin: false,
     });
     onOpenChange(false);
   };
@@ -144,7 +133,7 @@ export function SSHSessionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[550px] bg-[#252526] border-[#3c3c3c] text-white">
+      <DialogContent className="sm:max-w-[550px] bg-popover border-border text-foreground">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Server className="h-5 w-5" />
@@ -153,16 +142,16 @@ export function SSHSessionDialog({
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-3 bg-[#1e1e1e]">
-            <TabsTrigger value="basic" className="data-[state=active]:bg-[#3c3c3c]">
+          <TabsList className="grid w-full grid-cols-3 bg-background">
+            <TabsTrigger value="basic" className="data-[state=active]:bg-muted">
               <Server className="h-4 w-4 mr-2" />
               Basic
             </TabsTrigger>
-            <TabsTrigger value="auth" className="data-[state=active]:bg-[#3c3c3c]">
+            <TabsTrigger value="auth" className="data-[state=active]:bg-muted">
               <Key className="h-4 w-4 mr-2" />
               Authentication
             </TabsTrigger>
-            <TabsTrigger value="advanced" className="data-[state=active]:bg-[#3c3c3c]">
+            <TabsTrigger value="advanced" className="data-[state=active]:bg-muted">
               <Settings className="h-4 w-4 mr-2" />
               Advanced
             </TabsTrigger>
@@ -179,7 +168,7 @@ export function SSHSessionDialog({
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  className="bg-[#1e1e1e] border-[#3c3c3c]"
+                  className="bg-background border-border"
                 />
               </div>
               <div className="space-y-2">
@@ -190,10 +179,10 @@ export function SSHSessionDialog({
                     setFormData({ ...formData, color: value })
                   }
                 >
-                  <SelectTrigger className="bg-[#1e1e1e] border-[#3c3c3c]">
+                  <SelectTrigger className="bg-background border-border">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-[#252526] border-[#3c3c3c]">
+                  <SelectContent className="bg-card border-border">
                     {COLORS.map((color) => (
                       <SelectItem key={color.value} value={color.value}>
                         <div className="flex items-center gap-2">
@@ -220,7 +209,7 @@ export function SSHSessionDialog({
                   onChange={(e) =>
                     setFormData({ ...formData, host: e.target.value })
                   }
-                  className="bg-[#1e1e1e] border-[#3c3c3c]"
+                  className="bg-background border-border"
                 />
               </div>
               <div className="space-y-2">
@@ -235,7 +224,7 @@ export function SSHSessionDialog({
                       port: parseInt(e.target.value) || 22,
                     })
                   }
-                  className="bg-[#1e1e1e] border-[#3c3c3c]"
+                  className="bg-background border-border"
                 />
               </div>
             </div>
@@ -249,7 +238,7 @@ export function SSHSessionDialog({
                 onChange={(e) =>
                   setFormData({ ...formData, username: e.target.value })
                 }
-                className="bg-[#1e1e1e] border-[#3c3c3c]"
+                className="bg-background border-border"
               />
             </div>
 
@@ -262,10 +251,10 @@ export function SSHSessionDialog({
                     setFormData({ ...formData, groupId: value })
                   }
                 >
-                  <SelectTrigger className="bg-[#1e1e1e] border-[#3c3c3c]">
+                    <SelectTrigger className="bg-background border-border">
                     <SelectValue placeholder="No group" />
                   </SelectTrigger>
-                  <SelectContent className="bg-[#252526] border-[#3c3c3c]">
+                    <SelectContent className="bg-card border-border">
                     <SelectItem value="">No group</SelectItem>
                     {sessionGroups.map((group) => (
                       <SelectItem key={group.id} value={group.id}>
@@ -289,9 +278,9 @@ export function SSHSessionDialog({
                 onChange={(e) =>
                   setFormData({ ...formData, password: e.target.value })
                 }
-                className="bg-[#1e1e1e] border-[#3c3c3c]"
+                className="bg-background border-border"
               />
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-muted-foreground">
                 Password will be sent automatically when prompted
               </p>
             </div>
@@ -305,7 +294,7 @@ export function SSHSessionDialog({
                 onChange={(e) =>
                   setFormData({ ...formData, privateKey: e.target.value })
                 }
-                className="bg-[#1e1e1e] border-[#3c3c3c] min-h-[120px] font-mono text-xs"
+                className="bg-background border-border min-h-[120px] font-mono text-xs"
               />
             </div>
 
@@ -319,7 +308,7 @@ export function SSHSessionDialog({
                 onChange={(e) =>
                   setFormData({ ...formData, passphrase: e.target.value })
                 }
-                className="bg-[#1e1e1e] border-[#3c3c3c]"
+                className="bg-background border-border"
               />
             </div>
           </TabsContent>
@@ -334,7 +323,7 @@ export function SSHSessionDialog({
                 onChange={(e) =>
                   setFormData({ ...formData, description: e.target.value })
                 }
-                className="bg-[#1e1e1e] border-[#3c3c3c]"
+                className="bg-background border-border"
               />
             </div>
 
@@ -346,10 +335,25 @@ export function SSHSessionDialog({
                 onChange={(e) =>
                   setFormData({ ...formData, saveSession: e.target.checked })
                 }
-                className="rounded border-[#3c3c3c] bg-[#1e1e1e]"
+                className="rounded border-border bg-background"
               />
               <Label htmlFor="saveSession" className="text-sm">
                 Save session for quick access later
+              </Label>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                id="autoLogin"
+                checked={formData.autoLogin}
+                onChange={(e) =>
+                  setFormData({ ...formData, autoLogin: e.target.checked })
+                }
+                className="rounded border-border bg-background"
+              />
+              <Label htmlFor="autoLogin" className="text-sm">
+                Auto-login on startup
               </Label>
             </div>
           </TabsContent>
@@ -359,7 +363,7 @@ export function SSHSessionDialog({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="border-[#3c3c3c] hover:bg-[#3c3c3c]"
+            className="border-border hover:bg-muted"
           >
             Cancel
           </Button>

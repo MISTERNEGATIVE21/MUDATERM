@@ -33,7 +33,10 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { ModernTabs } from "@/components/ui/modern-tabs";
 import { SSHSessionDialog } from "@/components/sessions/SSHSessionDialog";
+import { SystemInfo } from "@/components/system/SystemInfo";
+import { Badge } from "@/components/ui/badge";
 import {
   Terminal,
   Server,
@@ -57,6 +60,9 @@ import {
   ExternalLink,
   Shield,
   Zap,
+  Monitor,
+  User,
+  Activity,
 } from "lucide-react";
 
 function HomeContent() {
@@ -67,9 +73,15 @@ function HomeContent() {
     toggleNetworkTools,
     sftpPanelOpen,
     toggleSftpPanel,
+    systemInfoOpen,
+    toggleSystemInfo,
     addTab,
-    theme,
+    tabs,
+    activeSSHConnection,
+    themePreference,
+    resolvedTheme,
     setTheme,
+    setResolvedTheme,
   } = useTerminalStore();
 
   const [showSSHDialog, setShowSSHDialog] = useState(false);
@@ -79,10 +91,35 @@ function HomeContent() {
   const [editorMode, setEditorMode] = useState(false);
   const [fontSize, setFontSize] = useState(14);
 
-  // Apply theme
+  // Apply resolved theme to the document
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-  }, [theme]);
+    document.documentElement.classList.toggle("dark", resolvedTheme === "dark");
+  }, [resolvedTheme]);
+
+  // If the user chose "system", keep resolvedTheme in sync with OS changes.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (themePreference !== "system") return;
+
+    const mql = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      setResolvedTheme(mql.matches ? "dark" : "light");
+    };
+
+    apply();
+    const onChange = () => apply();
+
+    // Safari fallback
+    if (typeof mql.addEventListener === "function") {
+      mql.addEventListener("change", onChange);
+      return () => mql.removeEventListener("change", onChange);
+    }
+
+    // eslint-disable-next-line deprecation/deprecation
+    mql.addListener(onChange);
+    // eslint-disable-next-line deprecation/deprecation
+    return () => mql.removeListener(onChange);
+  }, [themePreference, setResolvedTheme]);
 
   const handleNewTerminal = () => {
     addTab({
@@ -107,6 +144,10 @@ function HomeContent() {
     }
   };
 
+  const handleNewSystemInfo = () => {
+    toggleSystemInfo();
+  };
+
   const handleNewEditor = () => {
     setEditorMode(true);
   };
@@ -120,23 +161,23 @@ function HomeContent() {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-[#1e1e1e] text-white overflow-hidden">
+    <div className="h-screen flex flex-col bg-background text-foreground overflow-hidden">
       {/* Menu Bar */}
-      <div className="flex items-center justify-between bg-[#323233] border-b border-[#3c3c3c] px-2">
+      <div className="flex items-center justify-between bg-card border-b border-border px-2 shadow-sm">
         <div className="flex items-center">
           {/* Logo */}
-          <div className="flex items-center gap-2 px-3 py-1">
+          <div className="flex items-center gap-2 px-3 py-1 rounded hover:bg-muted transition-colors">
             <Terminal className="h-5 w-5 text-green-500" />
-            <span className="font-semibold text-sm">ZTerm</span>
+            <span className="font-semibold text-sm">MUDATERM</span>
           </div>
 
           {/* Menu */}
           <Menubar className="bg-transparent border-none">
             <MenubarMenu>
-              <MenubarTrigger className="text-sm text-gray-300 hover:bg-[#3c3c3c]">
+              <MenubarTrigger className="text-sm text-muted-foreground hover:bg-muted">
                 Session
               </MenubarTrigger>
-              <MenubarContent className="bg-[#252526] border-[#3c3c3c] text-gray-200">
+              <MenubarContent className="bg-popover border-border text-foreground">
                 <MenubarItem onClick={handleNewTerminal}>
                   <Terminal className="h-4 w-4 mr-2" />
                   New Terminal
@@ -163,10 +204,10 @@ function HomeContent() {
             </MenubarMenu>
 
             <MenubarMenu>
-              <MenubarTrigger className="text-sm text-gray-300 hover:bg-[#3c3c3c]">
+              <MenubarTrigger className="text-sm text-muted-foreground hover:bg-muted">
                 Edit
               </MenubarTrigger>
-              <MenubarContent className="bg-[#252526] border-[#3c3c3c] text-gray-200">
+              <MenubarContent className="bg-popover border-border text-foreground">
                 <MenubarItem>
                   Copy
                   <MenubarShortcut>⌘C</MenubarShortcut>
@@ -197,10 +238,10 @@ function HomeContent() {
             </MenubarMenu>
 
             <MenubarMenu>
-              <MenubarTrigger className="text-sm text-gray-300 hover:bg-[#3c3c3c]">
+              <MenubarTrigger className="text-sm text-muted-foreground hover:bg-muted">
                 View
               </MenubarTrigger>
-              <MenubarContent className="bg-[#252526] border-[#3c3c3c] text-gray-200">
+              <MenubarContent className="bg-popover border-border text-foreground">
                 <MenubarItem onClick={toggleSidebar}>
                   {sidebarOpen ? (
                     <PanelLeftClose className="h-4 w-4 mr-2" />
@@ -232,6 +273,10 @@ function HomeContent() {
                   <HardDrive className="h-4 w-4 mr-2" />
                   SFTP Browser
                 </MenubarItem>
+                <MenubarItem onClick={handleNewSystemInfo}>
+                  <Monitor className="h-4 w-4 mr-2" />
+                  System Information
+                </MenubarItem>
                 <MenubarItem onClick={handleNewEditor}>
                   <Code className="h-4 w-4 mr-2" />
                   Code Editor
@@ -249,10 +294,10 @@ function HomeContent() {
             </MenubarMenu>
 
             <MenubarMenu>
-              <MenubarTrigger className="text-sm text-gray-300 hover:bg-[#3c3c3c]">
+              <MenubarTrigger className="text-sm text-muted-foreground hover:bg-muted">
                 Tools
               </MenubarTrigger>
-              <MenubarContent className="bg-[#252526] border-[#3c3c3c] text-gray-200">
+              <MenubarContent className="bg-popover border-border text-foreground">
                 <MenubarItem onClick={handleNewNetworkTools}>
                   <Globe className="h-4 w-4 mr-2" />
                   Network Tools
@@ -278,10 +323,10 @@ function HomeContent() {
             </MenubarMenu>
 
             <MenubarMenu>
-              <MenubarTrigger className="text-sm text-gray-300 hover:bg-[#3c3c3c]">
+              <MenubarTrigger className="text-sm text-muted-foreground hover:bg-muted">
                 Help
               </MenubarTrigger>
-              <MenubarContent className="bg-[#252526] border-[#3c3c3c] text-gray-200">
+              <MenubarContent className="bg-popover border-border text-foreground">
                 <MenubarItem onClick={() => setShowKeyboardShortcuts(true)}>
                   <Keyboard className="h-4 w-4 mr-2" />
                   Keyboard Shortcuts
@@ -306,7 +351,7 @@ function HomeContent() {
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 px-2 text-gray-400 hover:text-white"
+            className="h-7 px-2 text-muted-foreground hover:text-foreground"
             onClick={handleNewTerminal}
           >
             <Plus className="h-4 w-4 mr-1" />
@@ -315,7 +360,7 @@ function HomeContent() {
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 px-2 text-gray-400 hover:text-white"
+            className="h-7 px-2 text-muted-foreground hover:text-foreground"
             onClick={handleNewSSH}
           >
             <Server className="h-4 w-4 mr-1" />
@@ -324,20 +369,26 @@ function HomeContent() {
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 px-2 text-gray-400 hover:text-white"
+            className="h-7 px-2 text-muted-foreground hover:text-foreground"
             onClick={handleNewEditor}
           >
             <Code className="h-4 w-4 mr-1" />
             Editor
           </Button>
-          <div className="w-px h-5 bg-[#3c3c3c] mx-1" />
+          <div className="w-px h-5 bg-border mx-1" />
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 w-7 p-0 text-gray-400 hover:text-white"
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
+            onClick={() => {
+              if (themePreference === "system") {
+                setTheme(resolvedTheme === "dark" ? "light" : "dark");
+                return;
+              }
+              setTheme(themePreference === "dark" ? "light" : "dark");
+            }}
           >
-            {theme === "dark" ? (
+            {resolvedTheme === "dark" ? (
               <Sun className="h-4 w-4" />
             ) : (
               <Moon className="h-4 w-4" />
@@ -355,7 +406,7 @@ function HomeContent() {
               <Panel defaultSize={20} minSize={15} maxSize={35}>
                 <SessionSidebar />
               </Panel>
-              <PanelResizeHandle className="w-1 bg-[#3c3c3c] hover:bg-blue-500 transition-colors" />
+              <PanelResizeHandle className="w-1 bg-border hover:bg-blue-500 transition-colors" />
             </>
           )}
 
@@ -374,22 +425,32 @@ function HomeContent() {
                   </div>
 
                   {/* Bottom Panels */}
-                  {(networkToolsOpen || sftpPanelOpen) && (
-                    <div className="h-64 border-t border-[#3c3c3c]">
+                  {(networkToolsOpen || sftpPanelOpen || systemInfoOpen) && (
+                    <div className="h-64 border-t border-border">
                       <PanelGroup direction="horizontal">
                         {networkToolsOpen && (
                           <>
-                            <Panel defaultSize={50}>
+                            <Panel defaultSize={33}>
                               <NetworkToolsPanel />
                             </Panel>
-                            {sftpPanelOpen && (
-                              <PanelResizeHandle className="w-1 bg-[#3c3c3c] hover:bg-blue-500 transition-colors" />
+                            {(sftpPanelOpen || systemInfoOpen) && (
+                              <PanelResizeHandle className="w-1 bg-border hover:bg-blue-500 transition-colors" />
                             )}
                           </>
                         )}
                         {sftpPanelOpen && (
-                          <Panel defaultSize={50}>
-                            <SFTPPanel />
+                          <>
+                            <Panel defaultSize={33}>
+                              <SFTPPanel />
+                            </Panel>
+                            {systemInfoOpen && (
+                              <PanelResizeHandle className="w-1 bg-border hover:bg-blue-500 transition-colors" />
+                            )}
+                          </>
+                        )}
+                        {systemInfoOpen && (
+                          <Panel defaultSize={34}>
+                            <SystemInfo sshConnection={tabs.some(tab => tab.type === 'ssh')} />
                           </Panel>
                         )}
                       </PanelGroup>
@@ -403,19 +464,44 @@ function HomeContent() {
       </div>
 
       {/* Status Bar */}
-      <div className="flex items-center justify-between px-3 py-0.5 text-xs bg-[#007acc] text-white">
+      <div className="status-bar flex items-center justify-between px-3 py-0.5 text-xs text-white">
         <div className="flex items-center gap-4">
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-green-400" />
+            <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
             Ready
           </span>
-          <span>xterm-256color</span>
+          <span className="font-mono">xterm-256color</span>
+          {activeSSHConnection?.connected ? (
+            <>
+              <span className="flex items-center gap-1 px-2 py-0.5 bg-white/10 rounded">
+                <User className="h-3 w-3" />
+                {activeSSHConnection.username}@{activeSSHConnection.host}
+              </span>
+              <span className="flex items-center gap-1 px-2 py-0.5 bg-white/10 rounded">
+                <Activity className="h-3 w-3" />
+                {activeSSHConnection.connectionInfo?.diskUsage || 0}% disk
+              </span>
+              <span className="flex items-center gap-1 px-2 py-0.5 bg-white/10 rounded">
+                <Server className="h-3 w-3" />
+                {activeSSHConnection.connectionInfo?.loadAverage?.[0]?.toFixed(2) || '0.00'} load
+              </span>
+            </>
+          ) : (
+            <span className="flex items-center gap-1 px-2 py-0.5 bg-white/10 rounded">
+              <User className="h-3 w-3" />
+              admin@server-01
+            </span>
+          )}
+          <span className="flex items-center gap-1 px-2 py-0.5 bg-white/10 rounded">
+            <Activity className="h-3 w-3" />
+            245 processes (3 running)
+          </span>
         </div>
         <div className="flex items-center gap-4">
-          <span>UTF-8</span>
-          <span>LF</span>
-          <span>TypeScript</span>
-          <span>Spaces: 2</span>
+          <span className="px-2 py-0.5 bg-white/10 rounded">UTF-8</span>
+          <span className="px-2 py-0.5 bg-white/10 rounded">LF</span>
+          <span className="px-2 py-0.5 bg-white/10 rounded">TypeScript</span>
+          <span className="px-2 py-0.5 bg-white/10 rounded">Spaces: 2</span>
         </div>
       </div>
 
@@ -427,7 +513,7 @@ function HomeContent() {
 
       {/* Settings Dialog */}
       <Dialog open={showSettingsDialog} onOpenChange={setShowSettingsDialog}>
-        <DialogContent className="sm:max-w-[600px] bg-[#252526] border-[#3c3c3c] text-white">
+        <DialogContent className="sm:max-w-[600px] bg-popover border-border text-foreground">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Settings className="h-5 w-5" />
@@ -442,7 +528,7 @@ function HomeContent() {
                   variant="outline"
                   size="sm"
                   onClick={decreaseFontSize}
-                  className="border-[#3c3c3c]"
+                  className="border-border"
                 >
                   -
                 </Button>
@@ -451,7 +537,7 @@ function HomeContent() {
                   variant="outline"
                   size="sm"
                   onClick={increaseFontSize}
-                  className="border-[#3c3c3c]"
+                  className="border-border"
                 >
                   +
                 </Button>
@@ -461,19 +547,28 @@ function HomeContent() {
               <label className="text-sm font-medium">Theme</label>
               <div className="flex gap-2">
                 <Button
-                  variant={theme === "dark" ? "default" : "outline"}
+                  variant={themePreference === "system" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setTheme("system")}
+                  className="border-border"
+                >
+                  <Monitor className="h-4 w-4 mr-2" />
+                  System
+                </Button>
+                <Button
+                  variant={themePreference === "dark" ? "default" : "outline"}
                   size="sm"
                   onClick={() => setTheme("dark")}
-                  className="border-[#3c3c3c]"
+                  className="border-border"
                 >
                   <Moon className="h-4 w-4 mr-2" />
                   Dark
                 </Button>
                 <Button
-                  variant={theme === "light" ? "default" : "outline"}
+                  variant={themePreference === "light" ? "default" : "outline"}
                   size="sm"
                   onClick={() => setTheme("light")}
-                  className="border-[#3c3c3c]"
+                  className="border-border"
                 >
                   <Sun className="h-4 w-4 mr-2" />
                   Light
@@ -492,7 +587,7 @@ function HomeContent() {
         open={showKeyboardShortcuts}
         onOpenChange={setShowKeyboardShortcuts}
       >
-        <DialogContent className="sm:max-w-[500px] bg-[#252526] border-[#3c3c3c] text-white">
+        <DialogContent className="sm:max-w-[500px] bg-popover border-border text-foreground">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Keyboard className="h-5 w-5" />
@@ -516,10 +611,10 @@ function HomeContent() {
             ].map((shortcut, i) => (
               <div
                 key={i}
-                className="flex items-center justify-between py-1 border-b border-[#3c3c3c]"
+                className="flex items-center justify-between py-1 border-b border-border"
               >
                 <span className="text-gray-400">{shortcut.action}</span>
-                <kbd className="px-2 py-0.5 bg-[#3c3c3c] rounded text-xs">
+                <kbd className="px-2 py-0.5 bg-input text-foreground rounded text-xs">
                   {shortcut.key}
                 </kbd>
               </div>
@@ -535,21 +630,21 @@ function HomeContent() {
 
       {/* About Dialog */}
       <Dialog open={showAboutDialog} onOpenChange={setShowAboutDialog}>
-        <DialogContent className="sm:max-w-[400px] bg-[#252526] border-[#3c3c3c] text-white">
+        <DialogContent className="sm:max-w-[400px] bg-popover border-border text-foreground">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Terminal className="h-5 w-5 text-green-500" />
-              About ZTerm
+              About MUDATERM
             </DialogTitle>
           </DialogHeader>
           <div className="py-4 text-center">
             <Terminal className="h-16 w-16 mx-auto mb-4 text-green-500" />
-            <h2 className="text-xl font-bold mb-2">ZTerm</h2>
+            <h2 className="text-xl font-bold mb-2">MUDATERM</h2>
             <p className="text-gray-400 text-sm mb-4">
-              A powerful terminal manager for Linux
+              Advanced Terminal Manager for Linux
             </p>
             <p className="text-gray-500 text-xs">Version 1.0.0</p>
-            <div className="mt-4 pt-4 border-t border-[#3c3c3c]">
+            <div className="mt-4 pt-4 border-t border-border">
               <p className="text-gray-400 text-sm">
                 Features inspired by MobaXterm
               </p>

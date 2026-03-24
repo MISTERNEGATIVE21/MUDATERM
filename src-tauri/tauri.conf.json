@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "rterm-manager",
+  "productName": "MUDATERM",
   "version": "0.2.0",
-  "identifier": "com.rtermmanager.app",
+  "identifier": "com.mudaterm.app",
   "build": {
     "beforeDevCommand": "bun run dev",
     "beforeBuildCommand": "bun run build",
@@ -12,9 +12,11 @@
   "app": {
     "windows": [
       {
-        "title": "Rterm Manager",
-        "width": 800,
-        "height": 600
+        "title": "MUDATERM - Terminal Manager",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 800,
+        "minHeight": 600
       }
     ],
     "security": {
@@ -23,6 +25,8 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all"
+    "icon": ["icons/icon.png"],
+    "targets": ["appimage", "deb", "rpm", "nsis", "msi", "app", "dmg"],
+    "category": "Development"
   }
 }

@@ -136,7 +136,7 @@ export function PortForwardingDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[700px] bg-[#252526] border-[#3c3c3c] text-white">
+      <DialogContent className="sm:max-w-[700px] bg-popover border-border text-foreground">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ArrowRightLeft className="h-5 w-5" />
@@ -145,16 +145,16 @@ export function PortForwardingDialog({
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="bg-[#1e1e1e]">
-            <TabsTrigger value="active" className="data-[state=active]:bg-[#3c3c3c]">
+          <TabsList className="bg-background">
+            <TabsTrigger value="active" className="data-[state=active]:bg-muted">
               <Play className="h-4 w-4 mr-2" />
               Active ({activeRules.length})
             </TabsTrigger>
-            <TabsTrigger value="all" className="data-[state=active]:bg-[#3c3c3c]">
+            <TabsTrigger value="all" className="data-[state=active]:bg-muted">
               <Shield className="h-4 w-4 mr-2" />
               All Rules ({rules.length})
             </TabsTrigger>
-            <TabsTrigger value="add" className="data-[state=active]:bg-[#3c3c3c]">
+            <TabsTrigger value="add" className="data-[state=active]:bg-muted">
               <Plus className="h-4 w-4 mr-2" />
               Add New
             </TabsTrigger>
@@ -163,25 +163,25 @@ export function PortForwardingDialog({
           <TabsContent value="active" className="mt-4">
             <ScrollArea className="h-64">
               {activeRules.length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-40 text-gray-500">
+                <div className="flex flex-col items-center justify-center h-40 text-muted-foreground">
                   <Shield className="h-10 w-10 mb-2 opacity-50" />
                   <p>No active tunnels</p>
                 </div>
               ) : (
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-[#3c3c3c]">
-                      <TableHead className="text-gray-400">Name</TableHead>
-                      <TableHead className="text-gray-400">Type</TableHead>
-                      <TableHead className="text-gray-400">Local</TableHead>
-                      <TableHead className="text-gray-400">Remote</TableHead>
-                      <TableHead className="text-gray-400">Status</TableHead>
-                      <TableHead className="text-gray-400 w-20">Actions</TableHead>
+                    <TableRow className="border-border">
+                      <TableHead className="text-muted-foreground">Name</TableHead>
+                      <TableHead className="text-muted-foreground">Type</TableHead>
+                      <TableHead className="text-muted-foreground">Local</TableHead>
+                      <TableHead className="text-muted-foreground">Remote</TableHead>
+                      <TableHead className="text-muted-foreground">Status</TableHead>
+                      <TableHead className="text-muted-foreground w-20">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {activeRules.map((rule) => (
-                      <TableRow key={rule.id} className="border-[#3c3c3c]">
+                      <TableRow key={rule.id} className="border-border">
                         <TableCell className="font-medium">{rule.name}</TableCell>
                         <TableCell className="capitalize">{rule.type}</TableCell>
                         <TableCell>
@@ -193,7 +193,7 @@ export function PortForwardingDialog({
                               {rule.remoteHost}:{rule.remotePort}
                             </code>
                           ) : (
-                            <span className="text-gray-500">SOCKS</span>
+                            <span className="text-muted-foreground">SOCKS</span>
                           )}
                         </TableCell>
                         <TableCell>
@@ -206,7 +206,7 @@ export function PortForwardingDialog({
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-7 w-7 p-0 text-gray-400 hover:text-white"
+                            className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
                             onClick={() => toggleRule(rule.id)}
                           >
                             <Square className="h-4 w-4" />
@@ -224,18 +224,18 @@ export function PortForwardingDialog({
             <ScrollArea className="h-64">
               <Table>
                 <TableHeader>
-                  <TableRow className="border-[#3c3c3c]">
-                    <TableHead className="text-gray-400">Name</TableHead>
-                    <TableHead className="text-gray-400">Type</TableHead>
-                    <TableHead className="text-gray-400">Local</TableHead>
-                    <TableHead className="text-gray-400">Remote</TableHead>
-                    <TableHead className="text-gray-400">Status</TableHead>
-                    <TableHead className="text-gray-400 w-24">Actions</TableHead>
+                  <TableRow className="border-border">
+                    <TableHead className="text-muted-foreground">Name</TableHead>
+                    <TableHead className="text-muted-foreground">Type</TableHead>
+                    <TableHead className="text-muted-foreground">Local</TableHead>
+                    <TableHead className="text-muted-foreground">Remote</TableHead>
+                    <TableHead className="text-muted-foreground">Status</TableHead>
+                    <TableHead className="text-muted-foreground w-24">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {rules.map((rule) => (
-                    <TableRow key={rule.id} className="border-[#3c3c3c]">
+                    <TableRow key={rule.id} className="border-border">
                       <TableCell className="font-medium">{rule.name}</TableCell>
                       <TableCell className="capitalize">{rule.type}</TableCell>
                       <TableCell>
@@ -247,7 +247,7 @@ export function PortForwardingDialog({
                             {rule.remoteHost}:{rule.remotePort}
                           </code>
                         ) : (
-                          <span className="text-gray-500">SOCKS</span>
+                          <span className="text-muted-foreground">SOCKS</span>
                         )}
                       </TableCell>
                       <TableCell>
@@ -257,7 +257,7 @@ export function PortForwardingDialog({
                             Active
                           </span>
                         ) : (
-                          <span className="text-gray-500">Inactive</span>
+                          <span className="text-muted-foreground">Inactive</span>
                         )}
                       </TableCell>
                       <TableCell>
@@ -265,7 +265,7 @@ export function PortForwardingDialog({
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-7 w-7 p-0 text-gray-400 hover:text-white"
+                            className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
                             onClick={() => toggleRule(rule.id)}
                           >
                             {rule.isActive ? (
@@ -302,7 +302,7 @@ export function PortForwardingDialog({
                     onChange={(e) =>
                       setNewRule({ ...newRule, name: e.target.value })
                     }
-                    className="bg-[#1e1e1e] border-[#3c3c3c]"
+                        className="bg-background border-border"
                   />
                 </div>
                 <div className="space-y-2">
@@ -313,10 +313,10 @@ export function PortForwardingDialog({
                       setNewRule({ ...newRule, type: value })
                     }
                   >
-                    <SelectTrigger className="bg-[#1e1e1e] border-[#3c3c3c]">
+                        <SelectTrigger className="bg-background border-border">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-[#252526] border-[#3c3c3c]">
+                        <SelectContent className="bg-card border-border">
                       <SelectItem value="local">
                         <div className="flex items-center gap-2">
                           <Server className="h-4 w-4" />
@@ -353,7 +353,7 @@ export function PortForwardingDialog({
                         localPort: parseInt(e.target.value) || 0,
                       })
                     }
-                    className="bg-[#1e1e1e] border-[#3c3c3c]"
+                        className="bg-background border-border"
                   />
                 </div>
                 {newRule.type !== "dynamic" && (
@@ -366,7 +366,7 @@ export function PortForwardingDialog({
                         onChange={(e) =>
                           setNewRule({ ...newRule, remoteHost: e.target.value })
                         }
-                        className="bg-[#1e1e1e] border-[#3c3c3c]"
+                            className="bg-background border-border"
                       />
                     </div>
                     <div className="space-y-2">
@@ -381,14 +381,14 @@ export function PortForwardingDialog({
                             remotePort: parseInt(e.target.value) || 0,
                           })
                         }
-                        className="bg-[#1e1e1e] border-[#3c3c3c]"
+                            className="bg-background border-border"
                       />
                     </div>
                   </>
                 )}
               </div>
 
-              <div className="p-3 bg-[#1e1e1e] rounded border border-[#3c3c3c] text-sm text-gray-400">
+              <div className="p-3 bg-background rounded border border-border text-sm text-muted-foreground">
                 {newRule.type === "local" && (
                   <p>
                     <strong>Local Port Forwarding:</strong> Forwards connections
@@ -426,7 +426,7 @@ export function PortForwardingDialog({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="border-[#3c3c3c]"
+            className="border-border"
           >
             Close
           </Button>

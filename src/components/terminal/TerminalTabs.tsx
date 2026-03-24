@@ -92,7 +92,7 @@ export function TerminalTabs() {
 
   if (tabs.length === 0) {
     return (
-      <div className="flex h-full flex-col items-center justify-center bg-[#1e1e1e] text-gray-400">
+      <div className="flex h-full flex-col items-center justify-center bg-background text-muted-foreground">
         <Terminal className="h-16 w-16 mb-4 opacity-50" />
         <h2 className="text-xl font-semibold mb-2">No Terminal Sessions</h2>
         <p className="text-sm mb-6">Create a new session to get started</p>
@@ -111,18 +111,18 @@ export function TerminalTabs() {
   }
 
   return (
-    <div className="flex flex-col h-full bg-[#1e1e1e]">
+    <div className="flex flex-col h-full bg-background">
       {/* Tab Bar */}
-      <div className="flex items-center bg-[#252526] border-b border-[#3c3c3c]">
+      <div className="flex items-center bg-card border-b border-border">
         <ScrollArea className="flex-1">
           <div className="flex items-center">
             {tabs.map((tab) => (
               <div
                 key={tab.id}
-                className={`group flex items-center gap-1 px-3 py-2 border-r border-[#3c3c3c] cursor-pointer min-w-[120px] max-w-[200px] ${
+                className={`group flex items-center gap-1 px-3 py-2 border-r border-border cursor-pointer min-w-[120px] max-w-[200px] ${
                   tab.id === activeTabId
-                    ? "bg-[#1e1e1e] text-white"
-                    : "bg-[#2d2d2d] text-gray-400 hover:bg-[#2a2a2a]"
+                    ? "bg-background text-foreground"
+                    : "bg-card text-muted-foreground hover:bg-muted"
                 }`}
                 onClick={() => setActiveTab(tab.id)}
               >
@@ -140,7 +140,7 @@ export function TerminalTabs() {
                         if (e.key === "Enter") handleRename(tab.id);
                         if (e.key === "Escape") setEditingTabId(null);
                       }}
-                      className="bg-[#3c3c3c] text-white text-xs px-1 rounded w-full outline-none"
+                      className="bg-input text-foreground text-xs px-1 rounded w-full outline-none"
                       autoFocus
                     />
                   ) : (
@@ -156,7 +156,7 @@ export function TerminalTabs() {
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <button
-                        className="p-0.5 hover:bg-[#3c3c3c] rounded"
+                        className="p-0.5 hover:bg-muted rounded"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <MoreVertical className="h-3 w-3" />
@@ -178,7 +178,7 @@ export function TerminalTabs() {
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <button
-                    className="p-0.5 hover:bg-[#3c3c3c] rounded"
+                    className="p-0.5 hover:bg-muted rounded"
                     onClick={(e) => {
                       e.stopPropagation();
                       removeTab(tab.id);
@@ -194,10 +194,14 @@ export function TerminalTabs() {
         </ScrollArea>
         
         {/* New tab buttons */}
-        <div className="flex items-center border-l border-[#3c3c3c]">
+        <div className="flex items-center border-l border-border">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-gray-400 hover:text-white">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
+              >
                 <Plus className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -228,7 +232,7 @@ export function TerminalTabs() {
                   tab.splitDirection === "horizontal" ? "flex-row" : "flex-col"
                 }`}
               >
-                <div className="flex-1 border-r border-[#3c3c3c]">
+                <div className="flex-1 border-r border-border">
                   <TerminalEmulator
                     tabId={tab.id}
                     sessionId={tab.sessionId}

@@ -168,15 +168,15 @@ export function SessionSidebar() {
   if (!sidebarOpen) return null;
 
   return (
-    <div className="flex flex-col h-full bg-[#252526] border-r border-[#3c3c3c]">
+    <div className="flex flex-col h-full bg-card border-r border-border">
       {/* Header */}
-      <div className="flex items-center justify-between p-3 border-b border-[#3c3c3c]">
-        <h2 className="text-sm font-semibold text-white">Sessions</h2>
+      <div className="flex items-center justify-between p-3 border-b border-border">
+        <h2 className="text-sm font-semibold text-foreground">Sessions</h2>
         <div className="flex items-center gap-1">
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 w-7 p-0 text-gray-400 hover:text-white"
+            className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
             onClick={() => setShowSSHDialog(true)}
           >
             <Plus className="h-4 w-4" />
@@ -186,12 +186,12 @@ export function SessionSidebar() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 w-7 p-0 text-gray-400 hover:text-white"
+                className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
               >
                 <Settings className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="bg-[#252526] border-[#3c3c3c]">
+            <DropdownMenuContent align="end" className="bg-popover border-border">
               <DropdownMenuItem onClick={() => setShowGroupDialog(true)}>
                 <FolderPlus className="h-4 w-4 mr-2" />
                 New Group
@@ -214,7 +214,7 @@ export function SessionSidebar() {
             placeholder="Search sessions..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-8 bg-[#1e1e1e] border-[#3c3c3c] text-sm"
+            className="pl-8 bg-background border-border text-sm"
           />
         </div>
       </div>
@@ -226,7 +226,7 @@ export function SessionSidebar() {
           <div className="mb-4">
             <Button
               variant="ghost"
-              className="w-full justify-start text-gray-300 hover:text-white hover:bg-[#3c3c3c]"
+              className="w-full justify-start text-muted-foreground hover:text-foreground hover:bg-muted"
               onClick={() =>
                 addTab({
                   name: "Terminal",
@@ -242,7 +242,7 @@ export function SessionSidebar() {
           {/* Recent Sessions */}
           {recentSessions.length > 0 && (
             <div className="mb-4">
-              <div className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <div className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 <Clock className="h-3 w-3" />
                 Recent
               </div>
@@ -264,7 +264,7 @@ export function SessionSidebar() {
           {/* Saved Sessions */}
           {ungroupedSessions.length > 0 && (
             <div className="mb-4">
-              <div className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <div className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 <Star className="h-3 w-3" />
                 Saved Sessions
               </div>
@@ -290,7 +290,7 @@ export function SessionSidebar() {
               open={expandedGroups.has(group.id)}
               onOpenChange={() => toggleGroup(group.id)}
             >
-              <CollapsibleTrigger className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-gray-500 uppercase tracking-wider w-full hover:bg-[#3c3c3c] rounded">
+              <CollapsibleTrigger className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wider w-full hover:bg-muted rounded">
                 {expandedGroups.has(group.id) ? (
                   <ChevronDown className="h-3 w-3" />
                 ) : (
@@ -301,7 +301,7 @@ export function SessionSidebar() {
                   style={{ color: group.color }}
                 />
                 {group.name}
-                <span className="ml-auto text-gray-600">
+                <span className="ml-auto text-muted-foreground">
                   {group.sessions.length}
                 </span>
               </CollapsibleTrigger>
@@ -336,7 +336,7 @@ export function SessionSidebar() {
 
       {/* New Group Dialog */}
       <Dialog open={showGroupDialog} onOpenChange={setShowGroupDialog}>
-        <DialogContent className="sm:max-w-[400px] bg-[#252526] border-[#3c3c3c] text-white">
+        <DialogContent className="sm:max-w-[400px] bg-popover border-border text-foreground">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <FolderPlus className="h-5 w-5" />
@@ -350,7 +350,7 @@ export function SessionSidebar() {
                 placeholder="Production Servers"
                 value={newGroupName}
                 onChange={(e) => setNewGroupName(e.target.value)}
-                className="bg-[#1e1e1e] border-[#3c3c3c]"
+                className="bg-background border-border"
               />
             </div>
           </div>
@@ -358,7 +358,7 @@ export function SessionSidebar() {
             <Button
               variant="outline"
               onClick={() => setShowGroupDialog(false)}
-              className="border-[#3c3c3c] hover:bg-[#3c3c3c]"
+              className="border-border hover:bg-muted"
             >
               Cancel
             </Button>
@@ -383,27 +383,27 @@ function SessionItem({
   onDelete: () => void;
 }) {
   return (
-    <div className="group flex items-center gap-2 px-2 py-1.5 rounded hover:bg-[#3c3c3c] cursor-pointer">
+    <div className="group flex items-center gap-2 px-2 py-1.5 rounded hover:bg-muted cursor-pointer">
       <div
         className="w-2 h-2 rounded-full"
         style={{ backgroundColor: session.color || "#10B981" }}
       />
       <div className="flex-1 min-w-0" onClick={onConnect}>
-        <div className="text-sm text-gray-200 truncate">{session.name}</div>
-        <div className="text-xs text-gray-500 truncate">
+        <div className="text-sm text-foreground truncate">{session.name}</div>
+        <div className="text-xs text-muted-foreground truncate">
           {session.username}@{session.host}:{session.port}
         </div>
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
-            className="opacity-0 group-hover:opacity-100 p-1 hover:bg-[#4c4c4c] rounded"
+            className="opacity-0 group-hover:opacity-100 p-1 hover:bg-muted rounded"
             onClick={(e) => e.stopPropagation()}
           >
-            <MoreVertical className="h-3.5 w-3.5 text-gray-400" />
+            <MoreVertical className="h-3.5 w-3.5 text-muted-foreground" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="bg-[#252526] border-[#3c3c3c]">
+        <DropdownMenuContent align="end" className="bg-popover border-border">
           <DropdownMenuItem onClick={onConnect}>
             <Terminal className="h-4 w-4 mr-2" />
             Connect
